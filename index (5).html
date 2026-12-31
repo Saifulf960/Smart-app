@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>স্মার্ট লাইফ - Smart Life</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+  /* Login & Setup Screen */
+  .auth-screen {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f766e 0%, #064e3b 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .auth-card {
+    background: #fff; width: 100%; max-width: 390px; border-radius: 22px;
+    padding: 28px 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); text-align: center;
+  }
+  .auth-logo {
+    width: 68px; height: 68px; background: #ccfbf1; color: #0f766e; border-radius: 18px;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; margin-bottom: 12px;
+  }
+  .auth-card h2 { font-size: 22px; margin-bottom: 6px; color: #0f172a; }
+  .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+  .input-group { text-align: left; margin-bottom: 14px; position: relative; }
+  .input-group label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+  .input-group input, .input-group select {
+    width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px;
+    font-size: 15px; outline: none; background: #f8fafc; transition: 0.2s;
+  }
+  .input-group input:focus, .input-group select:focus { border-color: var(--primary); background: #fff; }
+  .eye-btn {
+    position: absolute; right: 12px; top: 34px; background: none; border: none; font-size: 18px; cursor: pointer; color: #64748b;
+  }
+  .char-count { text-align: right; font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .btn-main {
+    width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none;
+    border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s;
+  }
+  .btn-main:active { transform: scale(0.98); background: var(--primary-dark); }
+  .forgot-link {
+    display: inline-block; margin-top: 14px; font-size: 13px; color: var(--primary);
+    text-decoration: underline; cursor: pointer; background: none; border: none;
+  }
+  .error-msg { color: #dc2626; font-size: 12px; margin-bottom: 10px; display: none; font-weight: 600; }
+
+  /* App Header & Side Drawer */
+  .app-container { display: none; padding-bottom: 30px; }
+  .topbar {
+    background: linear-gradient(90deg, #0f766e, #115e59); color: #fff;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .menu-btn {
+    background: rgba(255,255,255,0.18); border: none; color: #fff; width: 38px; height: 38px;
+    border-radius: 10px; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .app-title { font-size: 18px; font-weight: 700; }
+  .app-sub { font-size: 11px; opacity: 0.85; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .curr-btn, .lock-btn {
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #fff;
+    padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Side Drawer */
+  .drawer-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 200;
+    display: none; backdrop-filter: blur(2px);
+  }
+  .drawer {
+    position: fixed; top: 0; left: -280px; width: 270px; height: 100%; background: #fff;
+    z-index: 201; transition: 0.3s ease; display: flex; flex-direction: column; box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+  }
+  .drawer.open { left: 0; }
+  .drawer-header {
+    background: linear-gradient(135deg, #0f766e, #064e3b); color: #fff; padding: 24px 18px;
+  }
+  .drawer-header h3 { font-size: 18px; margin-bottom: 3px; }
+  .drawer-header p { font-size: 12px; opacity: 0.85; }
+  .drawer-list { list-style: none; padding: 12px 10px; flex: 1; overflow-y: auto; }
+  .drawer-item {
+    padding: 12px 14px; border-radius: 12px; display: flex; align-items: center; gap: 12px;
+    font-size: 15px; font-weight: 600; color: #334155; cursor: pointer; margin-bottom: 4px;
+  }
+  .drawer-item:hover, .drawer-item.active { background: #f0fdfa; color: #0f766e; }
+
+  /* Animated Live Visual Theme Cards on Home */
+  .page { display: none; padding: 16px; max-width: 540px; margin: 0 auto; }
+  .page.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .welcome-banner {
+    background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff;
+    border-radius: 18px; padding: 16px 18px; margin-bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 6px 16px rgba(15,118,110,0.2);
+  }
+  .welcome-banner h3 { font-size: 16px; margin-bottom: 4px; }
+  .welcome-banner p { font-size: 12px; opacity: 0.9; }
+
+  .theme-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+  .theme-card {
+    border-radius: 20px; overflow: hidden; position: relative; height: 145px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s;
+    display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; color: #fff;
+  }
+  .theme-card:active { transform: scale(0.98); }
+
+  /* 1. Solar Theme Animation */
+  .theme-solar { background: linear-gradient(180deg, #0284c7 0%, #38bdf8 55%, #15803d 55%, #166534 100%); }
+  .sun-orb {
+    position: absolute; top: 14px; right: 22px; width: 38px; height: 38px;
+    background: radial-gradient(circle, #fef08a, #f59e0b); border-radius: 50%;
+    box-shadow: 0 0 20px #fde047; animation: sunPulse 3s infinite alternate ease-in-out;
+  }
+  @keyframes sunPulse { 0% { transform: scale(1); box-shadow: 0 0 15px #fde047; } 100% { transform: scale(1.15); box-shadow: 0 0 30px #fef08a; } }
+  .solar-ray {
+    position: absolute; top: 45px; right: 42px; width: 80px; height: 3px;
+    background: linear-gradient(90deg, rgba(254,240,138,0.8), transparent);
+    transform: rotate(-35deg); animation: rayFlash 2s infinite linear;
+  }
+  @keyframes rayFlash { 0% { opacity: 0.2; } 50% { opacity: 1; } 100% { opacity: 0.2; } }
+
+  /* 2. Duck Farm Walking/Swimming Animation */
+  .theme-duck { background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 48%, #0284c7 48%, #0369a1 100%); }
+  .walking-duck-1 {
+    position: absolute; bottom: 26px; font-size: 30px;
+    animation: walkAcross 9s infinite linear;
+  }
+  .walking-duck-2 {
+    position: absolute; bottom: 18px; font-size: 24px;
+    animation: walkAcross 9s infinite linear 1.2s;
+  }
+  .walking-duck-3 {
+    position: absolute; bottom: 22px; font-size: 22px;
+    animation: walkAcross 9s infinite linear 2.2s;
+  }
+  @keyframes walkAcross {
+    0% { left: -40px; transform: scaleX(-1) translateY(0px); }
+    25% { transform: scaleX(-1) translateY(-3px); }
+    50% { transform: scaleX(-1) translateY(0px); }
+    75% { transform: scaleX(-1) translateY(-3px); }
+    100% { left: 105%; transform: scaleX(-1) translateY(0px); }
+  }
+  .water-wave {
+    position: absolute; bottom: 8px; left: 0; right: 0; height: 8px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.25) 0 15px, transparent 15px 30px);
+    animation: waveMove 3s infinite linear;
+  }
+  @keyframes waveMove { from { background-position: 0 0; } to { background-position: 60px 0; } }
+
+  /* 3. Chicken Farm Walking Animation */
+  .theme-chicken { background: linear-gradient(180deg, #f59e0b 0%, #fde68a 52%, #65a30d 52%, #4d7c0f 100%); }
+  .walking-chicken-1 {
+    position: absolute; bottom: 22px; font-size: 30px;
+    animation: chickenWalk 8s infinite linear;
+  }
+  .walking-chicken-2 {
+    position: absolute; bottom: 14px; font-size: 24px;
+    animation: chickenWalk 8s infinite linear 1.5s;
+  }
+  @keyframes chickenWalk {
+    0% { right: -40px; transform: translateY(0); }
+    20% { transform: translateY(-4px); }
+    40% { transform: translateY(0); }
+    60% { transform: translateY(-4px); }
+    80% { transform: translateY(0); }
+    100% { right: 105%; transform: translateY(0); }
+  }
+
+  /* 4. Fish Pond Swimming Animation */
+  .theme-fish { background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 50%, #1e3a8a 100%); }
+  .swimming-fish-1 {
+    position: absolute; bottom: 38px; font-size: 28px;
+    animation: swimLeft 7s infinite linear;
+  }
+  .swimming-fish-2 {
+    position: absolute; bottom: 16px; font-size: 24px;
+    animation: swimRight 8.5s infinite linear;
+  }
+  .bubble {
+    position: absolute; bottom: 15px; right: 40px; font-size: 14px; opacity: 0.7;
+    animation: bubbleUp 3s infinite ease-in;
+  }
+  @keyframes swimLeft {
+    0% { right: -40px; transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+    100% { right: 105%; transform: translateY(0); }
+  }
+  @keyframes swimRight {
+    0% { left: -40px; transform: scaleX(-1) translateY(0); }
+    50% { transform: scaleX(-1) translateY(5px); }
+    100% { left: 105%; transform: scaleX(-1) translateY(0); }
+  }
+  @keyframes bubbleUp {
+    0% { transform: translateY(0); opacity: 0.8; }
+    100% { transform: translateY(-75px); opacity: 0; }
+  }
+
+  /* 5. Pigeon Flying Animation */
+  .theme-pigeon { background: linear-gradient(180deg, #6366f1 0%, #a5b4fc 58%, #334155 58%, #1e293b 100%); }
+  .flying-pigeon-1 {
+    position: absolute; top: 24px; font-size: 28px;
+    animation: pigeonFly 7.5s infinite ease-in-out;
+  }
+  .flying-pigeon-2 {
+    position: absolute; top: 48px; font-size: 22px;
+    animation: pigeonFly 7.5s infinite ease-in-out 1.4s;
+  }
+  @keyframes pigeonFly {
+    0% { left: -40px; transform: scaleX(-1) translateY(0px); }
+    30% { transform: scaleX(-1) translateY(-12px); }
+    60% { transform: scaleX(-1) translateY(6px); }
+    100% { left: 105%; transform: scaleX(-1) translateY(-4px); }
+  }
+
+  .card-top { z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; }
+  .card-badge {
+    background: rgba(0,0,0,0.35); backdrop-filter: blur(4px); padding: 4px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 700;
+  }
+  .card-bottom {
+    z-index: 2; background: linear-gradient(transparent, rgba(0,0,0,0.65));
+    margin: 0 -16px -14px -16px; padding: 14px 16px 12px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card-bottom h4 { font-size: 17px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+  .card-bottom span { font-size: 12px; opacity: 0.95; font-weight: 600; }
+  .enter-pill {
+    background: #fff; color: #0f172a; padding: 5px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  /* Sub-pages Styling */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+  }
+  .back-btn {
+    background: #e2e8f0; border: none; padding: 7px 12px; border-radius: 10px;
+    font-size: 13px; font-weight: 700; color: #1e293b; cursor: pointer;
+  }
+  .summary-box {
+    background: linear-gradient(135deg, #0f766e, #115e59); color: #fff;
+    border-radius: 16px; padding: 16px; margin-bottom: 16px;
+  }
+  .summary-box h4 { font-size: 13px; opacity: 0.9; margin-bottom: 4px; }
+  .summary-box .big-num { font-size: 24px; font-weight: 800; }
+  .form-card {
+    background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid var(--border);
+  }
+  .form-card h4 { font-size: 15px; margin-bottom: 12px; color: #0f766e; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .history-item {
+    background: #fff; border-radius: 14px; padding: 13px 14px; margin-bottom: 10px;
+    border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+  }
+  .history-info h5 { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+  .history-info p { font-size: 12px; color: var(--muted); }
+  .history-actions { text-align: right; }
+  .history-price { font-size: 14px; font-weight: 800; color: #0f766e; margin-bottom: 5px; }
+  .btn-sm {
+    padding: 4px 8px; border-radius: 6px; border: none; font-size: 11px; font-weight: 700; cursor: pointer; margin-left: 4px;
+  }
+  .btn-edit { background: #fef3c7; color: #b45309; }
+  .btn-del { background: #fee2e2; color: #b91c1c; }
+
+  .coming-box {
+    background: #fff; border-radius: 18px; padding: 24px 18px; text-align: center;
+    border: 1.5px dashed #94a3b8; margin-top: 10px;
+  }
+  .coming-box .emoji { font-size: 46px; margin-bottom: 10px; display: block; }
+  .coming-box h4 { font-size: 17px; margin-bottom: 6px; color: #0f172a; }
+  .coming-box p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">স্মার্ট</div>
+    <h2 id="authTitle">নতুন অ্যাকাউন্ট সেটআপ</h2>
+    <p id="authDesc">আপনার নাম এবং ৬ থেকে ৩০ অক্ষরের একটি গোপন পাসওয়ার্ড সেট করুন</p>
+    <div id="authError" class="error-msg"></div>
+
+    <div class="input-group" id="nameGroup">
+      <label>আপনার নাম</label>
+      <input type="text" id="userNameInput" placeholder="যেমন: Saiful Islam">
+    </div>
+
+    <div class="input-group">
+      <label id="passLabel">নতুন পাসওয়ার্ড (৬-৩০ অক্ষর/সংখ্যা)</label>
+      <input type="password" id="passInput" maxlength="30" placeholder="কমপক্ষে ৬ অক্ষর দিন" oninput="updateCharCount()">
+      <button type="button" class="eye-btn" onclick="togglePass()">👁️</button>
+      <div class="char-count" id="charCount">0 / 30</div>
+    </div>
+
+    <button class="btn-main" id="authBtn" onclick="handleAuth()">সেভ করুন ও প্রবেশ করুন</button>
+    <button class="forgot-link" id="forgotBtn" style="display:none;" onclick="resetPasswordFlow()">পাসওয়ার্ড ভুলে গেছেন? নতুন পাসওয়ার্ড সেট করুন</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appContainer" class="app-container">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+      <div>
+        <div class="app-title">স্মার্ট লাইফ</div>
+        <div class="app-sub" id="welcomeUser">স্বাগতম</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="curr-btn" id="currBtn" onclick="toggleCurrency()">৳ BDT</button>
+      <button class="lock-btn" onclick="lockApp()">🔒 লক</button>
+    </div>
+  </div>
+
+  <!-- SIDE DRAWER -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <h3 id="drawerName">Saiful Islam</h3>
+      <p>স্মার্ট প্রজেক্ট ও খামার ম্যানেজার</p>
+    </div>
+    <ul class="drawer-list">
+      <li class="drawer-item active" onclick="navigate('home')">🏠 হোম মেনু (থিম ভিউ)</li>
+      <li class="drawer-item" onclick="navigate('solar')">☀️ সোলার প্রজেক্ট</li>
+      <li class="drawer-item" onclick="navigate('duck')">🦆 হাঁসের খামার</li>
+      <li class="drawer-item" onclick="navigate('chicken')">🐓 মুরগির খামার</li>
+      <li class="drawer-item" onclick="navigate('fish')">🐟 মাছের খামার</li>
+      <li class="drawer-item" onclick="navigate('pigeon')">🕊️ কবুতরের খামার</li>
+      <li class="drawer-item" onclick="navigate('settings')">⚙️ সেটিংস ও ব্যাকআপ</li>
+    </ul>
+  </div>
+
+  <!-- HOME PAGE WITH ANIMATED LIVE VISUAL THEMES -->
+  <div id="page-home" class="page active">
+    <div class="welcome-banner">
+      <div>
+        <h3>আপনার প্রজেক্ট ও খামারসমূহ</h3>
+        <p>যেকোনো থিমে চাপ দিয়ে বিস্তারিত হিসাব দেখুন</p>
+      </div>
+      <div style="font-size: 28px;">📊</div>
+    </div>
+
+    <div class="theme-grid">
+      <!-- 1. Solar Theme Card -->
+      <div class="theme-card theme-solar" onclick="navigate('solar')">
+        <div class="sun-orb"></div>
+        <div class="solar-ray"></div>
+        <div style="position:absolute; bottom:46px; right:26px; font-size:34px;">🔋⚡</div>
+        <div class="card-top">
+          <span class="card-badge">☀️ সোলার সিস্টেম</span>
+          <span class="card-badge" id="homeSolarTotal">মোট: ৳ 0</span>
+        </div>
+        <div class="card-bottom">
+          <div>
+            <h4>সোলার প্রজেক্ট</h4>
+            <span>প্যানেল, ইনভার্টার, ব্যাটারি ও ব্রেকার</span>
+          </div>
+          <div class="enter-pill">প্রবেশ ➔</div>
+        </div>
+      </div>
+
+      <!-- 2. Duck Farm Theme Card -->
+      <div class="theme-card theme-duck" onclick="navigate('duck')">
+        <div class="walking-duck-1">🦆</div>
+        <div class="walking-duck-2">🦆</div>
+        <div class="walking-duck-3">🦢</div>
+        <div class="water-wave"></div>
+        <div class="card-top">
+          <span class="card-badge">🦆 পুকুর ও খামার</span>
+          <span class="card-badge">লাইভ থিম</span>
+        </div>
+        <div class="card-bottom">
+          <div>
+            <h4>হাঁসের খামার</h4>
+            <span>চিনা হাঁস, রাজহাঁস ও ৫০০ লেয়ার হাঁস</span>
+          </div>
+          <div class="enter-pill">প্রবেশ ➔</div>
+        </div>
+      </div>
+
+      <!-- 3. Chicken Farm Theme Card -->
+      <div class="theme-card theme-chicken" onclick="navigate('chicken')">
+        <div class="walking-chicken-1">🐓</div>
+        <div class="walking-chicken-2">🐔</div>
+        <div class="card-top">
+          <span class="card-badge">🐓 পোল্ট্রি খামার</span>
+          <span class="card-badge">লাইভ থিম</span>
+        </div>
+        <div class="card-bottom">
+          <div>
+            <h4>মুরগির খামার</h4>
+            <span>দেশি, সোনালি ও ব্রয়লার হিসাব</span>
+          </div>
+          <div class="enter-pill">প্রবেশ ➔</div>
+        </div>
+      </div>
+
+      <!-- 4. Fish Pond Theme Card -->
+      <div class="theme-card theme-fish" onclick="navigate('fish')">
+        <div class="swimming-fish-1">🐟</div>
+        <div class="swimming-fish-2">🐠</div>
+        <div class="bubble">🫧</div>
+        <div class="card-top">
+          <span class="card-badge">🐟 ২১ ও ৭ শতাংশ পুকুর</span>
+          <span class="card-badge">লাইভ থিম</span>
+        </div>
+        <div class="card-bottom">
+          <div>
+            <h4>মাছের খামার</h4>
+            <span>তেলাপিয়া, রুই, কার্পু ও খাদ্য হিসাব</span>
+          </div>
+          <div class="enter-pill">প্রবেশ ➔</div>
+        </div>
+      </div>
+
+      <!-- 5. Pigeon Farm Theme Card -->
+      <div class="theme-card theme-pigeon" onclick="navigate('pigeon')">
+        <div class="flying-pigeon-1">🕊️</div>
+        <div class="flying-pigeon-2">🕊️</div>
+        <div class="card-top">
+          <span class="card-badge">🕊️ কবুতর পালন</span>
+          <span class="card-badge">লাইভ থিম</span>
+        </div>
+        <div class="card-bottom">
+          <div>
+            <h4>কবুতরের খামার</h4>
+            <span>জোড়া, বাচ্চা উৎপাদন ও খাবার খরচ</span>
+          </div>
+          <div class="enter-pill">প্রবেশ ➔</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLAR PROJECT PAGE -->
+  <div id="page-solar" class="page">
+    <div class="section-header">
+      <button class="back-btn" onclick="navigate('home')">⬅ হোম মেনু</button>
+      <h3>☀️ সোলার প্রজেক্ট হিসাব</h3>
+    </div>
+
+    <div class="summary-box">
+      <h4>সোলার প্রজেক্টে সর্বমোট খরচ</h4>
+      <div class="big-num" id="solarGrandTotal">৳ 0</div>
+    </div>
+
+    <div class="form-card">
+      <h4 id="solarFormTitle">+ নতুন সোলার পার্টস যোগ করুন</h4>
+      <input type="hidden" id="editSolarId" value="">
+      <div class="input-group">
+        <label>পার্টস / ক্যাটাগরি নির্বাচন করুন</label>
+        <select id="solarCat">
+          <option value="সোলার প্যানেল">সোলার প্যানেল (Solar Panel)</option>
+          <option value="ইনভার্টার (PowMr)">ইনভার্টার (Inverter)</option>
+          <option value="ব্যাটারি (Battery)">ব্যাটারি (Battery)</option>
+          <option value="ওয়াইফাই মডিউল / ডঙ্গল">ওয়াইফাই মডিউল / ডঙ্গল</option>
+          <option value="ATS সুইচ (Automatic Transfer Switch)">ATS সুইচ</option>
+          <option value="80A স্মার্ট ব্রেকার (Tuya)">80A স্মার্ট ব্রেকার</option>
+          <option value="DC MCB / SPD ব্রেকার">DC MCB / SPD ব্রেকার</option>
+          <option value="AC MCB / RCB ব্রেকার">AC MCB / RCB ব্রেকার</option>
+          <option value="DB বক্স (Distribution Box)">DB বক্স</option>
+          <option value="ডিসি / এসি তার (8mm/6mm)">ডিসি / এসি তার (Cable)</option>
+          <option value="MC4 কানেক্টর, হিট সিংক ও লুপ">MC4 কানেক্টর ও আনুষাঙ্গিক</option>
+          <option value="প্যানেল স্ট্রাকচার ও ফ্রেম">প্যানেল স্ট্রাকচার ও ফ্রেম</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>বিবরণ / ওয়াট বা মডেল (যেমন: 550W Mono / 3.2kW)</label>
+        <input type="text" id="solarSpec" placeholder="যেমন: 550W বা 32A">
+      </div>
+      <div class="row-2">
+        <div class="input-group">
+          <label>সংখ্যা (কত পিস)</label>
+          <input type="number" id="solarQty" value="1" min="1">
+        </div>
+        <div class="input-group">
+          <label>প্রতি পিসের দাম</label>
+          <input type="number" id="solarPrice" placeholder="0">
+        </div>
+      </div>
+      <button class="btn-main" id="solarSaveBtn" onclick="saveSolarItem()">সেভ করুন</button>
+    </div>
+
+    <h4 style="margin-bottom:10px; font-size:15px;">📜 কেনাকাটার হিস্টোরি (এডিটযোগ্য)</h4>
+    <div id="solarHistoryList"></div>
+  </div>
+
+  <!-- FARM PLACEHOLDER PAGES (NEXT STEPS) -->
+  <div id="page-duck" class="page">
+    <div class="section-header">
+      <button class="back-btn" onclick="navigate('home')">⬅ হোম মেনু</button>
+      <h3>🦆 হাঁসের খামার</h3>
+    </div>
+    <div class="coming-box">
+      <span class="emoji">🦆🦢🥚</span>
+      <h4>হাঁসের খামার মডিউল প্রস্তুত হচ্ছে</h4>
+      <p>পরবর্তী ধাপে এখানে তোমার <strong>৫টি চিনা হাঁস, ৭টি রাজহাঁস এবং ভবিষ্যতের ৫০০ লেয়ার হাঁসের</strong> ডিম উৎপাদন, ইটভাটার ভাত-ফিড খরচ ও লাভ-ক্ষতির বিস্তারিত হিসাব যোগ করা হবে।</p>
+    </div>
+  </div>
+
+  <div id="page-chicken" class="page">
+    <div class="section-header">
+      <button class="back-btn" onclick="navigate('home')">⬅ হোম মেনু</button>
+      <h3>🐓 মুরগির খামার</h3>
+    </div>
+    <div class="coming-box">
+      <span class="emoji">🐓🐔🐣</span>
+      <h4>মুরগির খামার মডিউল প্রস্তুত হচ্ছে</h4>
+      <p>পরবর্তী ধাপে এখানে মুরগির বাচ্চার সংখ্যা, খাবার, টিকা ও বিক্রির বিস্তারিত হিসাব যোগ করা হবে।</p>
+    </div>
+  </div>
+
+  <div id="page-fish" class="page">
+    <div class="section-header">
+      <button class="back-btn" onclick="navigate('home')">⬅ হোম মেনু</button>
+      <h3>🐟 মাছের খামার</h3>
+    </div>
+    <div class="coming-box">
+      <span class="emoji">🐟🐠🌊</span>
+      <h4>মাছের খামার মডিউল প্রস্তুত হচ্ছে</h4>
+      <p>পরবর্তী ধাপে এখানে তোমার <strong>২১ শতাংশ নতুন পুকুর ও ৭ শতাংশ পুরনো পুকুরের</strong> ৭০০ পোনা (৫০০ মনোসেক্স তেলাপিয়া, ১০০ রুই, ১০০ কার্পু), চুন ও ভাত-খৈল-কুঁড়ার দৈনিক হিসাব যোগ করা হবে।</p>
+    </div>
+  </div>
+
+  <div id="page-pigeon" class="page">
+    <div class="section-header">
+      <button class="back-btn" onclick="navigate('home')">⬅ হোম মেনু</button>
+      <h3>🕊️ কবুতরের খামার</h3>
+    </div>
+    <div class="coming-box">
+      <span class="emoji">🕊️🏠🌾</span>
+      <h4>কবুতরের খামার মডিউল প্রস্তুত হচ্ছে</h4>
+      <p>পরবর্তী ধাপে এখানে কবুতরের জোড়া, বাচ্চা উৎপাদন ও খাবারের হিসাব যোগ করা হবে।</p>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div id="page-settings" class="page">
+    <div class="section-header">
+      <button class="back-btn" onclick="navigate('home')">⬅ হোম মেনু</button>
+      <h3>⚙️ সেটিংস ও ব্যাকআপ</h3>
+    </div>
+    <div class="form-card">
+      <h4>🔐 পাসওয়ার্ড পরিবর্তন</h4>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">নতুন পাসওয়ার্ড সেট করতে নিচের বাটনে চাপ দিন (৬ থেকে ৩০ অক্ষর)।</p>
+      <button class="btn-main" onclick="resetPasswordFlow()">পাসওয়ার্ড পরিবর্তন করুন</button>
+    </div>
+    <div class="form-card">
+      <h4>💾 ডাটা ব্যাকআপ ডাউনলোড</h4>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">তোমার সব হিসাব ফোনে নিরাপদে ব্যাকআপ ফাইল হিসেবে সেভ রাখো।</p>
+      <button class="btn-main" style="background:#0284c7;" onclick="exportBackup()">ব্যাকআপ ফাইল ডাউনলোড করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currency = localStorage.getItem('smart_currency') || '৳';
+  let solarItems = JSON.parse(localStorage.getItem('smart_solar_items') || '[]');
+
+  function updateCharCount() {
+    const val = document.getElementById('passInput').value;
+    document.getElementById('charCount').innerText = val.length + ' / 30';
+  }
+
+  function togglePass() {
+    const inp = document.getElementById('passInput');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  function initAuth() {
+    const savedPass = localStorage.getItem('smart_app_pass');
+    const savedName = localStorage.getItem('smart_app_user');
+    if (savedPass) {
+      document.getElementById('authTitle').innerText = 'স্বাগতম, ' + (savedName || 'Saiful');
+      document.getElementById('authDesc').innerText = 'অ্যাপে প্রবেশ করতে আপনার গোপন পাসওয়ার্ড দিন';
+      document.getElementById('nameGroup').style.display = 'none';
+      document.getElementById('passLabel').innerText = 'আপনার পাসওয়ার্ড';
+      document.getElementById('passInput').placeholder = 'পাসওয়ার্ড লিখুন';
+      document.getElementById('authBtn').innerText = 'লগইন করুন';
+      document.getElementById('forgotBtn').style.display = 'inline-block';
+    }
+  }
+
+  function handleAuth() {
+    const savedPass = localStorage.getItem('smart_app_pass');
+    const pass = document.getElementById('passInput').value.trim();
+    const err = document.getElementById('authError');
+
+    if (!savedPass) {
+      const name = document.getElementById('userNameInput').value.trim() || 'Saiful Islam';
+      if (pass.length < 6 || pass.length > 30) {
+        err.innerText = 'পাসওয়ার্ড অবশ্যই ৬ থেকে ৩০ অক্ষরের মধ্যে হতে হবে!';
+        err.style.display = 'block';
+        return;
+      }
+      localStorage.setItem('smart_app_user', name);
+      localStorage.setItem('smart_app_pass', pass);
+      enterApp();
+    } else {
+      if (pass === savedPass) {
+        enterApp();
+      } else {
+        err.innerText = 'ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।';
+        err.style.display = 'block';
+      }
+    }
+  }
+
+  function resetPasswordFlow() {
+    localStorage.removeItem('smart_app_pass');
+    document.getElementById('appContainer').style.display = 'none';
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('authTitle').innerText = 'নতুন পাসওয়ার্ড সেট করুন';
+    document.getElementById('authDesc').innerText = '৬ থেকে ৩০ অক্ষরের একটি নতুন পাসওয়ার্ড দিন (আপনার হিসাব সুরক্ষিত আছে)';
+    document.getElementById('nameGroup').style.display = 'block';
+    document.getElementById('userNameInput').value = localStorage.getItem('smart_app_user') || '';
+    document.getElementById('passLabel').innerText = 'নতুন পাসওয়ার্ড (৬-৩০ অক্ষর)';
+    document.getElementById('passInput').value = '';
+    document.getElementById('authBtn').innerText = 'নতুন পাসওয়ার্ড সেভ করুন';
+    document.getElementById('forgotBtn').style.display = 'none';
+    document.getElementById('authError').style.display = 'none';
+    updateCharCount();
+  }
+
+  function enterApp() {
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appContainer').style.display = 'block';
+    const name = localStorage.getItem('smart_app_user') || 'Saiful Islam';
+    document.getElementById('welcomeUser').innerText = name;
+    document.getElementById('drawerName').innerText = name;
+    updateCurrencyUI();
+    renderSolar();
+  }
+
+  function lockApp() {
+    document.getElementById('passInput').value = '';
+    updateCharCount();
+    document.getElementById('authError').style.display = 'none';
+    document.getElementById('appContainer').style.display = 'none';
+    document.getElementById('authScreen').style.display = 'flex';
+    initAuth();
+  }
+
+  function toggleDrawer(open) {
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('drawerOverlay');
+    if (open) {
+      drawer.classList.add('open');
+      overlay.style.display = 'block';
+    } else {
+      drawer.classList.remove('open');
+      overlay.style.display = 'none';
+    }
+  }
+
+  function navigate(pageId) {
+    toggleDrawer(false);
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function toggleCurrency() {
+    currency = currency === '৳' ? 'RM' : '৳';
+    localStorage.setItem('smart_currency', currency);
+    updateCurrencyUI();
+    renderSolar();
+  }
+
+  function updateCurrencyUI() {
+    document.getElementById('currBtn').innerText = currency === '৳' ? '৳ BDT' : 'RM MYR';
+  }
+
+  function saveSolarItem() {
+    const cat = document.getElementById('solarCat').value;
+    const spec = document.getElementById('solarSpec').value.trim();
+    const qty = parseFloat(document.getElementById('solarQty').value) || 1;
+    const price = parseFloat(document.getElementById('solarPrice').value) || 0;
+    const editId = document.getElementById('editSolarId').value;
+
+    if (price <= 0) {
+      alert('দয়া করে সঠিক দাম লিখুন!');
+      return;
+    }
+
+    if (editId) {
+      const idx = solarItems.findIndex(i => i.id == editId);
+      if (idx > -1) {
+        solarItems[idx] = { id: Number(editId), cat, spec, qty, price, total: qty * price, date: solarItems[idx].date };
+      }
+      document.getElementById('editSolarId').value = '';
+      document.getElementById('solarFormTitle').innerText = '+ নতুন সোলার পার্টস যোগ করুন';
+      document.getElementById('solarSaveBtn').innerText = 'সেভ করুন';
+    } else {
+      solarItems.unshift({
+        id: Date.now(),
+        cat, spec, qty, price,
+        total: qty * price,
+        date: new Date().toLocaleDateString('bn-BD')
+      });
+    }
+
+    localStorage.setItem('smart_solar_items', JSON.stringify(solarItems));
+    document.getElementById('solarSpec').value = '';
+    document.getElementById('solarQty').value = '1';
+    document.getElementById('solarPrice').value = '';
+    renderSolar();
+  }
+
+  function editSolarItem(id) {
+    const item = solarItems.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById('editSolarId').value = item.id;
+    document.getElementById('solarCat').value = item.cat;
+    document.getElementById('solarSpec').value = item.spec;
+    document.getElementById('solarQty').value = item.qty;
+    document.getElementById('solarPrice').value = item.price;
+    document.getElementById('solarFormTitle').innerText = '✏️ হিসাব এডিট করুন';
+    document.getElementById('solarSaveBtn').innerText = 'আপডেট করুন';
+    window.scrollTo(0, 0);
+  }
+
+  function deleteSolarItem(id) {
+    if (!confirm('এই হিসাবটি মুছে ফেলতে চান?')) return;
+    solarItems = solarItems.filter(i => i.id !== id);
+    localStorage.setItem('smart_solar_items', JSON.stringify(solarItems));
+    renderSolar();
+  }
+
+  function renderSolar() {
+    const list = document.getElementById('solarHistoryList');
+    let grand = 0;
+    list.innerHTML = '';
+
+    if (solarItems.length === 0) {
+      list.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px; padding:20px;">এখনো কোনো সোলার পার্টস যোগ করা হয়নি।</p>';
+    }
+
+    solarItems.forEach(item => {
+      grand += item.total;
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = `
+        <div class="history-info">
+          <h5>${item.cat} ${item.spec ? '(' + item.spec + ')' : ''}</h5>
+          <p>${item.qty} পিস × ${currency} ${item.price.toLocaleString()} • ${item.date}</p>
+        </div>
+        <div class="history-actions">
+          <div class="history-price">${currency} ${item.total.toLocaleString()}</div>
+          <button class="btn-sm btn-edit" onclick="editSolarItem(${item.id})">✏️ এডিট</button>
+          <button class="btn-sm btn-del" onclick="deleteSolarItem(${item.id})">🗑️</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+
+    document.getElementById('solarGrandTotal').innerText = currency + ' ' + grand.toLocaleString();
+    document.getElementById('homeSolarTotal').innerText = 'মোট: ' + currency + ' ' + grand.toLocaleString();
+  }
+
+  function exportBackup() {
+    const data = {
+      user: localStorage.getItem('smart_app_user'),
+      currency: currency,
+      solar: solarItems
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'smart_life_backup.json';
+    a.click();
+  }
+
+  initAuth();
+</script>
+</body>
+</html>
