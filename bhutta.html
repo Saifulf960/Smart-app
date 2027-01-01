@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ভুট্টা চাষ ও জাত - Smart Life</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+  body{background:#f0fdf4;color:#1e293b;padding-bottom:40px}
+  .topbar{background:#15803d;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+  .topbar a{color:#fff;text-decoration:none;background:rgba(255,255,255,0.2);padding:6px 12px;border-radius:8px;font-size:14px;font-weight:600}
+  .hero-3d{position:relative;height:185px;background:linear-gradient(180deg,#38bdf8 0%,#bae6fd 55%,#4ade80 55%,#166534 100%);overflow:hidden;perspective:600px;border-bottom:4px solid #14532d}
+  .sun-3d{position:absolute;top:16px;right:24px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fef08a,#f59e0b);box-shadow:0 0 25px #facc15;animation:pulseSun 3s infinite alternate}
+  .cloud-3d{position:absolute;top:24px;left:-80px;width:75px;height:24px;background:#fff;border-radius:20px;opacity:0.9;box-shadow:0 6px 12px rgba(0,0,0,0.1);animation:moveCloud 16s linear infinite}
+  .field-3d{position:absolute;bottom:0;width:100%;height:88px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 10px;transform:rotateX(18deg);transform-origin:bottom}
+  .corn-plant{display:flex;flex-direction:column;align-items:center;animation:sway 2.8s ease-in-out infinite alternate}
+  .corn-plant:nth-child(even){animation-delay:0.8s}
+  .corn-cob{font-size:28px;filter:drop-shadow(0 4px 4px rgba(0,0,0,0.3))}
+  .corn-stem{width:6px;height:36px;background:linear-gradient(#22c55e,#14532d);border-radius:3px}
+  .hero-title{position:absolute;bottom:10px;left:14px;background:rgba(20,83,45,0.88);color:#fff;padding:8px 14px;border-radius:10px;backdrop-filter:blur(4px)}
+  .hero-title h2{font-size:17px}
+  .hero-title p{font-size:12px;color:#bbf7d0}
+  @keyframes pulseSun{from{transform:scale(1)}to{transform:scale(1.12)}}
+  @keyframes moveCloud{from{left:-90px}to{left:110%}}
+  @keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+  .container{max-width:600px;margin:0 auto;padding:14px}
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,0.06);border:1px solid #dcfce7}
+  .card h3{color:#15803d;font-size:16px;margin-bottom:10px;border-bottom:2px solid #dcfce7;padding-bottom:6px}
+  .next-btn{display:block;text-align:center;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;text-decoration:none;padding:14px;border-radius:12px;font-weight:700;font-size:15px;margin-bottom:14px;box-shadow:0 4px 10px rgba(22,163,74,0.3)}
+  .calc-row{display:flex;gap:8px;margin-bottom:10px}
+  .calc-row input,.calc-row select{flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+  .btn{background:#16a34a;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;width:100%;font-size:15px}
+  .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .res-box{background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px}
+  .res-box span{display:block;font-size:12px;color:#475569}
+  .res-box strong{font-size:15px;color:#14532d}
+  .jat-item{background:#f8fafc;border-left:4px solid #16a34a;padding:10px 12px;border-radius:8px;margin-bottom:10px}
+  .jat-item h4{color:#166534;font-size:15px;margin-bottom:4px}
+  .jat-item p{font-size:13px;line-height:1.5;color:#334155}
+  .badge{display:inline-block;background:#dcfce7;color:#166534;font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="krishi.html">← কৃষি হাব</a>
+  <strong>🌽 ভুট্টা চাষ (পার্ট ১)</strong>
+  <a href="bhutta-care.html">পার্ট ২ →</a>
+</div>
+
+<div class="hero-3d">
+  <div class="sun-3d"></div>
+  <div class="cloud-3d"></div>
+  <div class="field-3d">
+    <div class="corn-plant"><div class="corn-cob">🌽</div><div class="corn-stem"></div></div>
+    <div class="corn-plant"><div class="corn-cob">🌽</div><div class="corn-stem"></div></div>
+    <div class="corn-plant"><div class="corn-cob">🌽</div><div class="corn-stem"></div></div>
+    <div class="corn-plant"><div class="corn-cob">🌽</div><div class="corn-stem"></div></div>
+    <div class="corn-plant"><div class="corn-cob">🌽</div><div class="corn-stem"></div></div>
+  </div>
+  <div class="hero-title">
+    <h2>ভুট্টা চাষ, জাত ও সার ক্যালকুলেটর</h2>
+    <p>তথ্যসূত্র: কৃষি তথ্য সার্ভিস (AIS), বাংলাদেশ সরকার</p>
+  </div>
+</div>
+
+<div class="container">
+  <a class="next-btn" href="bhutta-care.html">💧 পার্ট ২: সেচ, আগাছা, পোকা ও রোগ দমন গাইড →</a>
+
+  <div class="card">
+    <h3>🧮 সরকারি অনুমোদিত বীজ ও সার ক্যালকুলেটর</h3>
+    <div class="calc-row">
+      <input type="number" id="landSize" value="14" placeholder="জমির পরিমাণ">
+      <select id="landUnit">
+        <option value="shotangsho">শতাংশ (Decimal)</option>
+        <option value="bigha">বিঘা (৩৩ শতাংশ)</option>
+        <option value="acre">একর (১০০ শতাংশ)</option>
+      </select>
+    </div>
+    <button class="btn" onclick="calcBhutta()">হিসাব বের করুন</button>
+    <div class="res-grid" id="resGrid"></div>
+  </div>
+
+  <div class="card">
+    <h3>🌱 পুষ্টিগুণ, মাটি ও বপন তথ্য</h3>
+    <div class="jat-item">
+      <p><strong>পুষ্টি ও ব্যবহার:</strong> ভুট্টায় প্রায় ১১% আমিষ ও ভিটামিন-এ (ক্যারোটিন) থাকে। দানা মানুষের খাদ্য এবং সবুজ গাছ উন্নত গো-খাদ্য।</p>
+      <p style="margin-top:6px"><strong>মাটি ও বপন:</strong> বেলে দো-আঁশ ও দো-আঁশ মাটি (পানি জমে না এমন)। রবি: অক্টোবর-নভেম্বর, খরিফ: মধ্য ফেব্রুয়ারি-মার্চ। সারি ৬০ সেমি (২৪ ইঞ্চি) ও চারা ২৫ সেমি (১০ ইঞ্চি)।</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🌽 সরকারি হাইব্রিড ভুট্টার জাতসমূহ</h3>
+    <div class="jat-item">
+      <span class="badge">প্রোটিন সমৃদ্ধ</span>
+      <h4>বারি হাইব্রিড ভুট্টা-৫</h4>
+      <p>গুণগত মানসম্পন্ন প্রোটিন সমৃদ্ধ উচ্চফলনশীল জাত।</p>
+    </div>
+    <div class="jat-item">
+      <span class="badge">খরা সহিষ্ণু | ১৪০-১৪৫ দিন</span>
+      <h4>বারি হাইব্রিড ভুট্টা-১২</h4>
+      <p>স্বল্প সেচে উৎপাদনক্ষম সাদা দানা। স্বাভাবিক সেচে ফলন হেক্টরে ১০-১১.১ টন।</p>
+    </div>
+    <div class="jat-item">
+      <span class="badge">খরা ও গো-খাদ্য | ১৪৫-১৫২ দিন</span>
+      <h4>বারি হাইব্রিড ভুট্টা-১৩</h4>
+      <p>মোচা পাকার পরও গাছ সবুজ থাকে। ফলন হেক্টরে ১০.১-১১.২ টন।</p>
+    </div>
+    <div class="jat-item">
+      <span class="badge">তাপ সহিষ্ণু ও খাটো | ১১৫-১৪০ দিন</span>
+      <h4>বারি হাইব্রিড ভুট্টা-১৪</h4>
+      <p>খাটো আকৃতির হওয়ায় ঝড়ে হেলে পড়ে না, পাতা ঝলসানো রোগ সহনশীল। ফলন ১০.৫-১০.৮ টন/হেক্টর।</p>
+    </div>
+    <div class="jat-item">
+      <span class="badge">উচ্চফলনশীল | ১২১-১৪৮ দিন</span>
+      <h4>বারি হাইব্রিড ভুট্টা-১৫</h4>
+      <p>হলুদ দানা, অধিক তাপ সহিষ্ণু। ফলন রবিতে ১২.৭৫ টন এবং খরিফে ১২.০৭ টন/হেক্টর।</p>
+    </div>
+    <div class="jat-item">
+      <span class="badge">লবণাক্ততা সহিষ্ণু | আগাম</span>
+      <h4>বারি হাইব্রিড ভুট্টা-১৬</h4>
+      <p>৮ ডিএস/মি লবণাক্ততা সহ্য করে, ১০-১৫ দিন আগে পাকে। ফলন রবিতে ১১.৫৭ টন/হেক্টর।</p>
+    </div>
+    <div class="jat-item">
+      <span class="badge">তাপ সহিষ্ণু | ১১০-১৫০ দিন</span>
+      <h4>বারি হাইব্রিড ভুট্টা-১৭</h4>
+      <p>মোচা শক্ত খোসায় আবৃত থাকায় বৃষ্টিতে দানা নষ্ট হয় না। ফলন ১১-১২ টন/হেক্টর।</p>
+    </div>
+    <div class="jat-item">
+      <span class="badge">খাটো ও ঝড় প্রতিরোধী</span>
+      <h4>বিডাব্লিউএমআরআই হাইব্রিড ভুট্টা-১ ও ২</h4>
+      <p>হাইব্রিড-১ খাটো (১৬৫-১৮০ সেমি) ও ঝড়ে ভাঙে না (ফলন ১১-১৩ টন/হেক্টর)। হাইব্রিড-২ এর ফলন ১২-১৪ টন/হেক্টর।</p>
+    </div>
+    <div class="jat-item">
+      <span class="badge">বেবিকর্ন ও গো-খাদ্য | ৯৭ দিন</span>
+      <h4>বিডাব্লিউএমআরআই হাইব্রিড বেবিকর্ন-১</h4>
+      <p>গাছ প্রতি ৩-৪টি কচি মোচা ও হেক্টরে ৪১-৪৪ টন সবুজ গো-খাদ্য পাওয়া যায়।</p>
+    </div>
+  </div>
+</div>
+
+<script>
+function calcBhutta(){
+  let val = parseFloat(document.getElementById('landSize').value) || 0;
+  let unit = document.getElementById('landUnit').value;
+  let dec = unit === 'bigha' ? val * 33 : (unit === 'acre' ? val * 100 : val);
+  let acre = dec / 100;
+  let items = [
+    {n:'হাইব্রিড বীজ', v:(acre * 8.5).toFixed(2) + ' কেজি'},
+    {n:'ইউরিয়া (মোট ৩ কিস্তি)', v:(acre * 225).toFixed(1) + ' কেজি'},
+    {n:'টিএসপি (TSP)', v:(acre * 113).toFixed(1) + ' কেজি'},
+    {n:'এমওপি (MOP)', v:(acre * 88).toFixed(1) + ' কেজি'},
+    {n:'জিপসাম ও জিংক', v:(acre * 90).toFixed(1) + ' কেজি / ' + (acre * 5.5).toFixed(2) + ' কেজি'},
+    {n:'বোরিক এসিড', v:(acre * 3.5).toFixed(2) + ' কেজি'},
+    {n:'গোবর সার', v:(acre * 2500).toFixed(0) + ' কেজি'},
+    {n:'আনুমানিক ফলন (রবি)', v:(acre * 120).toFixed(1) + ' মণ'}
+  ];
+  document.getElementById('resGrid').innerHTML = items.map(i => `<div class="res-box"><span>${i.n}</span><strong>${i.v}</strong></div>`).join('');
+}
+calcBhutta();
+</script>
+</body>
+</html>
