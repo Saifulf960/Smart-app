@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ব্যাটারি মেইনটেন্যান্স ও ভোল্টেজ লগ</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif;}
+  body{background:#0b1120;color:#f1f5f9;padding:16px;padding-bottom:50px;}
+  .header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#065f46,#0f172a);padding:14px 16px;border-radius:14px;border:1px solid #10b981;margin-bottom:16px;}
+  .header h1{font-size:17px;color:#a7f3d0;}
+  .back-btn{background:#059669;color:#fff;text-decoration:none;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;}
+  .card{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:14px;margin-bottom:14px;}
+  .card h2{font-size:15px;color:#6ee7b7;margin-bottom:10px;}
+  label{display:block;font-size:13px;color:#94a3b8;margin-top:8px;margin-bottom:4px;}
+  input,select{width:100%;padding:10px;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#fff;font-size:14px;}
+  .row{display:flex;gap:10px;}
+  .row>div{flex:1;}
+  .btn{width:100%;padding:11px;background:#10b981;color:#064e3b;border:none;border-radius:10px;font-size:14px;font-weight:700;margin-top:12px;cursor:pointer;}
+  .log-item{background:#1e293b;padding:12px;border-radius:10px;margin-top:10px;border-left:4px solid #10b981;display:flex;justify-content:space-between;align-items:center;}
+  .del-btn{background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;}
+  .tips{font-size:13px;color:#cbd5e1;line-height:1.6;}
+  .tips li{margin-left:18px;margin-bottom:5px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>💧 ব্যাটারি হেলথ ও ভোল্টেজ লগ</h1>
+  <a href="solar.html" class="back-btn">← ফিরে যান</a>
+</div>
+
+<div class="card">
+  <h2>📝 মাসিক ব্যাটারি চেকআপ লগ যোগ করুন</h2>
+  <label>ব্যাটারির ধরন ও ব্র্যান্ড</label>
+  <input type="text" id="batName" placeholder="যেমন: Rahimafrooz RTB 200Ah (24V)">
+  <div class="row">
+    <div>
+      <label>ফুল চার্জ ভোল্ট (V)</label>
+      <input type="number" step="0.1" id="fullV" placeholder="যেমন: 27.4">
+    </div>
+    <div>
+      <label>সকালে লো ভোল্ট (V)</label>
+      <input type="number" step="0.1" id="lowV" placeholder="যেমন: 23.8">
+    </div>
+  </div>
+  <label>ডিস্টিল্ড ওয়াটার / টার্মিনাল অবস্থা</label>
+  <select id="waterStatus">
+    <option value="পানি ও টার্মিনাল ঠিক আছে ✅">পানি ও টার্মিনাল ঠিক আছে ✅</option>
+    <option value="ডিস্টিল্ড ওয়াটার যোগ করা হয়েছে 💧">ডিস্টিল্ড ওয়াটার যোগ করা হয়েছে 💧</option>
+    <option value="টার্মিনাল পরিষ্কার ও গ্রিজ করা হয়েছে 🔧">টার্মিনাল পরিষ্কার ও গ্রিজ করা হয়েছে 🔧</option>
+    <option value="লিথিয়াম ব্যাটারি (পানি লাগে না) ⚡">লিথিয়াম ব্যাটারি (পানি লাগে না) ⚡</option>
+  </select>
+  <button class="btn" onclick="addLog()">➕ হেলথ লগ সেভ করুন</button>
+</div>
+
+<div class="card">
+  <h2>📜 সংরক্ষিত ব্যাটারি চেকআপ হিস্ট্রি</h2>
+  <div id="logList"></div>
+</div>
+
+<div class="card">
+  <h2>🛡️ ব্যাটারি দীর্ঘদিন ভালো রাখার ৪টি টিপস</h2>
+  <ul class="tips">
+    <li>টিউবুলার ব্যাটারিতে প্রতি <b>৩০–৪৫ দিন পরপর</b> ফ্লোট ইন্ডিকেটর চেক করুন এবং শুধুমাত্র <b>Distilled Water</b> দিন (কখনোই সাধারণ কলের পানি বা অ্যাসিড দেবেন না)।</li>
+    <li>ব্যাটারির খুঁটিতে (Terminal) সাদা কার্বন জমলে গরম পানি দিয়ে পরিষ্কার করে সামান্য ভ্যাসলিন বা গ্রিজ লাগিয়ে রাখুন।</li>
+    <li>রাতের বেলা ব্যাটারির ভোল্টেজ ২৪V সিস্টেমে <b>22.5V</b> (১২V-এ 11.2V)-এর নিচে নামাবেন না।</li>
+    <li>ব্যাটারি সবসময় বাতাস চলাচল করে এমন ঠান্ডা জায়গায় কাঠের বা প্লাস্টিকের ট্রে-র ওপর রাখুন।</li>
+  </ul>
+</div>
+
+<script>
+let logs = JSON.parse(localStorage.getItem('solar_bat_logs') || '[]');
+function renderLogs(){
+  const box = document.getElementById('logList');
+  if(!logs.length){ box.innerHTML='<p style="color:#64748b;font-size:13px;">এখনো কোনো চেকআপ লগ যোগ করা হয়নি।</p>'; return; }
+  box.innerHTML = logs.map((l,i)=>`
+    <div class="log-item">
+      <div>
+        <div style="font-weight:700;color:#fff;font-size:14px;">${l.name}</div>
+        <div style="font-size:13px;color:#34d399;margin-top:2px;">ফুল: ${l.fullV}V | লো: ${l.lowV}V</div>
+        <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">${l.status}</div>
+        <div style="font-size:11px;color:#64748b;margin-top:2px;">📅 ${l.time}</div>
+      </div>
+      <button class="del-btn" onclick="delLog(${i})">মুছুন</button>
+    </div>
+  `).join('');
+}
+function addLog(){
+  const name = document.getElementById('batName').value.trim();
+  const fullV = document.getElementById('fullV').value.trim();
+  const lowV = document.getElementById('lowV').value.trim();
+  const status = document.getElementById('waterStatus').value;
+  if(!name || !fullV || !lowV) return alert('ব্যাটারির নাম ও ভোল্টেজ লিখুন!');
+  logs.unshift({name, fullV, lowV, status, time: new Date().toLocaleString('bn-BD')});
+  localStorage.setItem('solar_bat_logs', JSON.stringify(logs));
+  document.getElementById('fullV').value='';
+  document.getElementById('lowV').value='';
+  renderLogs();
+}
+function delLog(i){
+  logs.splice(i,1);
+  localStorage.setItem('solar_bat_logs', JSON.stringify(logs));
+  renderLogs();
+}
+renderLogs();
+</script>
+</body>
+</html>

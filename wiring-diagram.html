@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ওয়্যারিং ও কানেকশন ডায়াগ্রাম</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif;}
+  body{background:#0b1120;color:#f1f5f9;padding:16px;padding-bottom:50px;}
+  .header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#1e3a8a,#0f172a);padding:14px 16px;border-radius:14px;border:1px solid #3b82f6;margin-bottom:16px;}
+  .header h1{font-size:18px;color:#93c5fd;}
+  .back-btn{background:#2563eb;color:#fff;text-decoration:none;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;}
+  .tab{flex:1;padding:10px;background:#1e293b;border:1px solid #334155;color:#cbd5e1;border-radius:10px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;}
+  .tab.active{background:#2563eb;color:#fff;border-color:#60a5fa;}
+  .flow-box{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:16px;}
+  .step{background:#1e293b;border-left:4px solid #38bdf8;padding:12px 14px;border-radius:10px;position:relative;}
+  .step.dc{border-left-color:#f59e0b;}
+  .step.bat{border-left-color:#10b981;}
+  .step.ac{border-left-color:#ef4444;}
+  .step.inv{border-left-color:#a855f7;background:#1e1b4b;}
+  .step-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px;display:flex;justify-content:space-between;}
+  .badge{font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,0.1);}
+  .step-desc{font-size:13px;color:#cbd5e1;line-height:1.5;}
+  .arrow{text-align:center;color:#60a5fa;font-size:18px;margin:6px 0;font-weight:bold;}
+  .note{margin-top:16px;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;padding:12px;border-radius:10px;font-size:13px;color:#fde68a;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🗺️ সোলার ওয়্যারিং ডায়াগ্রাম</h1>
+  <a href="solar.html" class="back-btn">← ফিরে যান</a>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('dc',this)">☀️ ডিসি (প্যানেল ও ব্যাটারি)</div>
+  <div class="tab" onclick="showTab('ac',this)">⚡ এসি (ইনপুট, আউটপুট ও ATS)</div>
+  <div class="tab" onclick="showTab('earth',this)">🌍 আর্থিং ও সেফটি</div>
+</div>
+
+<div id="dc" class="flow-box">
+  <div class="step dc">
+    <div class="step-title">১. সোলার প্যানেল অ্যারে <span class="badge">PV Array</span></div>
+    <div class="step-desc">ছাদের প্যানেলগুলো সিরিজ/প্যারালাল করে MC4 কানেক্টরের মাধ্যমে 4mm বা 6mm ডিসি সোলার কেবল দিয়ে নিচে নামান। (+ লাল, - কালো)</div>
+  </div>
+  <div class="arrow">⬇️ (DC Cable)</div>
+  <div class="step dc">
+    <div class="step-title">২. ডিসি এমসিবি ব্রেকার (DC MCB) <span class="badge">2P 500V/1000V</span></div>
+    <div class="step-desc">ডিসি বক্সে প্যানেলের তার প্রথমে ২-পোল DC MCB-এর ওপরে লাগান। রক্ষণাবেক্ষণের সময় এটি বন্ধ করে কাজ করবেন।</div>
+  </div>
+  <div class="arrow">⬇️</div>
+  <div class="step dc">
+    <div class="step-title">৩. ডিসি সার্জ প্রোটেক্টর (DC SPD) <span class="badge">Lightning Protection</span></div>
+    <div class="step-desc">বজ্রপাত ও হাই ভোল্টেজ থেকে ইনভার্টার বাঁচাতে DC MCB-এর নিচ থেকে প্যারালালে DC SPD-তে সংযোগ দিন এবং নিচের পিন আর্থিংয়ে লাগান।</div>
+  </div>
+  <div class="arrow">⬇️</div>
+  <div class="step inv">
+    <div class="step-title">৪. হাইব্রিড ইনভার্টার (PV Input) <span class="badge">Inverter PV+ / PV-</span></div>
+    <div class="step-desc">DC MCB-এর আউটপুট থেকে সরাসরি ইনভার্টারের PV+ এবং PV- টার্মিনালে সংযোগ দিন।</div>
+  </div>
+  <div class="arrow">⬆️⬇️ (Battery Cable - 16mm/25mm)</div>
+  <div class="step bat">
+    <div class="step-title">৫. ব্যাটারি ও ডিসি ব্রেকার <span class="badge">100A–150A DC Breaker</span></div>
+    <div class="step-desc">ব্যাটারির পজিটিভ (+) ও নেগেটিভ (-) তার একটি ১০০A বা ১২৫A ডিসি ব্রেকারের মাধ্যমে ইনভার্টারের ব্যাটারি টার্মিনালে যুক্ত করুন। <b>চালু করার সময় সবার আগে ব্যাটারি ব্রেকার অন করবেন।</b></div>
+  </div>
+</div>
+
+<div id="ac" class="flow-box" style="display:none;">
+  <div class="step ac">
+    <div class="step-title">১. মেইন গ্রিড লাইন (PDB / পল্লী বিদ্যুৎ) <span class="badge">Main Grid</span></div>
+    <div class="step-desc">মেইন মিটারের পর মেইন ডিস্ট্রিবিউশন বক্সে একটি AC MCB ও 80A স্মার্ট ব্রেকার রাখুন।</div>
+  </div>
+  <div class="arrow">⬇️ (২ ভাগে যাবে)</div>
+  <div class="step ac">
+    <div class="step-title">২. ইনভার্টার এসি ইনপুট (AC IN) <span class="badge">2P 32A AC MCB + SPD</span></div>
+    <div class="step-desc">গ্রিড থেকে একটি লাইন ৩২A AC MCB ও AC SPD হয়ে ইনভার্টারের <b>AC IN</b> পোর্টে ঢুকবে (ব্যাটারি চার্জ ও বাইপাসের জন্য)।</div>
+  </div>
+  <div class="arrow">⬇️</div>
+  <div class="step inv">
+    <div class="step-title">৩. ইনভার্টার এসি আউটপুট (AC OUT) <span class="badge">Backup Load</span></div>
+    <div class="step-desc">ইনভার্টারের <b>AC OUT</b> থেকে লাইন বের হয়ে ৩২A AC MCB এবং শক প্রোটেকশনের জন্য <b>RCB/RCCB</b> ব্রেকারে যাবে।</div>
+  </div>
+  <div class="arrow">⬇️</div>
+  <div class="step ac">
+    <div class="step-title">৪. অটোমেটিক ট্রান্সফার সুইচ (ATS) <span class="badge">Inverter + Grid</span></div>
+    <div class="step-desc">ATS-এর <b>Source A (Primary)</b>-তে ইনভার্টারের আউটপুট এবং <b>Source B (Backup)</b>-তে সরাসরি গ্রিড লাইন দিন। ফলে ইনভার্টার বন্ধ বা সার্ভিসিংয়ে থাকলেও ঘরের বিদ্যুৎ বন্ধ হবে না।</div>
+  </div>
+  <div class="arrow">⬇️</div>
+  <div class="step">
+    <div class="step-title">৫. ঘরের লোড ও ৮০A স্মার্ট মিটার <span class="badge">Home Load</span></div>
+    <div class="step-desc">ATS-এর আউটপুট থেকে একটি ৮০A স্মার্ট ব্রেকার হয়ে ঘরের মেইন লোডে সংযোগ দিন—এতে মোবাইল অ্যাপেই প্রতিদিনের ইউনিট খরচ দেখা যাবে।</div>
+  </div>
+</div>
+
+<div id="earth" class="flow-box" style="display:none;">
+  <div class="step bat">
+    <div class="step-title">১. আলাদা আর্থিং রড (Copper Earthing) <span class="badge">Must Have</span></div>
+    <div class="step-desc">সোলার সিস্টেমের জন্য মাটির নিচে অন্তত ৮–১০ ফুট কপার রড দিয়ে ভালো আর্থিং করুন।</div>
+  </div>
+  <div class="arrow">⬇️</div>
+  <div class="step">
+    <div class="step-title">২. প্যানেল ফ্রেম ও স্ট্রাকচার আর্থিং <span class="badge">Structure Ground</span></div>
+    <div class="step-desc">ছাদের প্রতিটি সোলার প্যানেলের অ্যালুমিনিয়াম ফ্রেম ও লোহার স্ট্রাকচার আর্থিং তার দিয়ে যুক্ত করুন।</div>
+  </div>
+  <div class="arrow">⬇️</div>
+  <div class="step">
+    <div class="step-title">৩. SPD ও ইনভার্টার বডি আর্থিং <span class="badge">Body Ground</span></div>
+    <div class="step-desc">DC SPD, AC SPD এবং ইনভার্টারের গায়ে থাকা আর্থিং স্ক্রুতে সবুজ/হলুদ আর্থিং তার শক্ত করে লাগান।</div>
+  </div>
+</div>
+
+<div class="note">
+  <b>⚠️ জরুরি ক্রম (Sequence):</b> সিস্টেম চালু করার সময়: <b>১) ব্যাটারি ব্রেকার → ২) ইনভার্টার সুইচ → ৩) সোলার DC MCB → ৪) AC ইনপুট/আউটপুট MCB</b> অন করবেন। বন্ধ করার সময় ঠিক উল্টো দিক থেকে বন্ধ করবেন।
+</div>
+
+<script>
+function showTab(id, el){
+  document.querySelectorAll('.flow-box').forEach(b=>b.style.display='none');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).style.display='block';
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

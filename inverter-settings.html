@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ইনভার্টার প্রোগ্রাম ও সেটিংস গাইড</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif;}
+  body{background:#0b1120;color:#f1f5f9;padding:16px;padding-bottom:50px;}
+  .header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#4c1d95,#0f172a);padding:14px 16px;border-radius:14px;border:1px solid #8b5cf6;margin-bottom:16px;}
+  .header h1{font-size:17px;color:#ddd6fe;}
+  .back-btn{background:#7c3aed;color:#fff;text-decoration:none;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;}
+  .card{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:14px;margin-bottom:14px;}
+  .card h2{font-size:15px;color:#c4b5fd;margin-bottom:10px;}
+  .prog-item{background:#1e293b;padding:11px;border-radius:10px;margin-bottom:8px;border-left:3px solid #8b5cf6;}
+  .prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+  .prog-code{background:#7c3aed;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;}
+  .prog-val{color:#34d399;font-size:13px;font-weight:700;}
+  .prog-desc{font-size:13px;color:#cbd5e1;line-height:1.4;}
+  label{display:block;font-size:13px;color:#94a3b8;margin-top:8px;margin-bottom:4px;}
+  input,select{width:100%;padding:10px;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#fff;font-size:14px;}
+  .btn{width:100%;padding:11px;background:#7c3aed;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;margin-top:12px;cursor:pointer;}
+  .saved-item{background:#1e293b;padding:10px;border-radius:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #334155;}
+  .del-btn{background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:12px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>⚙️ ইনভার্টার সেটিংস গাইড</h1>
+  <a href="solar.html" class="back-btn">← ফিরে যান</a>
+</div>
+
+<div class="card">
+  <h2>📋 জরুরি প্রোগ্রাম কোড (PowMr / Sumry / Hybrid)</h2>
+  <div class="prog-item">
+    <div class="prog-top"><span class="prog-code">Program 01 (Output Source)</span><span class="prog-val">SBU বা SUB</span></div>
+    <div class="prog-desc"><b>SBU:</b> আগে সোলার, তারপর ব্যাটারি, শেষে গ্রিড ব্যবহার করবে (সর্বোচ্চ বিল সাশ্রয়)। <b>SUB:</b> সোলার + গ্রিড একসাথে চলবে, কারেন্ট গেলে ব্যাটারি চলবে।</div>
+  </div>
+  <div class="prog-item">
+    <div class="prog-top"><span class="prog-code">Program 02 (Max Charging)</span><span class="prog-val">30A – 60A</span></div>
+    <div class="prog-desc">টিউবুলার ব্যাটারির (200Ah) জন্য সর্বোচ্চ <b>20A–30A</b> এবং লিথিয়াম (LiFePO4) ব্যাটারির জন্য <b>40A–60A</b> সেট করুন।</div>
+  </div>
+  <div class="prog-item">
+    <div class="prog-top"><span class="prog-code">Program 05 (Battery Type)</span><span class="prog-val">FLD / USE / LI</span></div>
+    <div class="prog-desc">টিউবুলার বা পানির ব্যাটারির জন্য <b>FLD (Flooded)</b> এবং লিথিয়ামের জন্য <b>LI</b> বা <b>USE (User-Defined)</b> সিলেক্ট করুন।</div>
+  </div>
+  <div class="prog-item">
+    <div class="prog-top"><span class="prog-code">Program 16 (Charger Source)</span><span class="prog-val">OSO বা SNU</span></div>
+    <div class="prog-desc"><b>OSO:</b> শুধুমাত্র সোলার থেকে ব্যাটারি চার্জ হবে (গ্রিড বিল বাঁচবে)। <b>SNU:</b> সোলার ও গ্রিড উভয় থেকেই চার্জ হবে।</div>
+  </div>
+  <div class="prog-item">
+    <div class="prog-top"><span class="prog-code">Program 26 & 27 (24V System)</span><span class="prog-val">Bulk 28.8V | Float 27.2V</span></div>
+    <div class="prog-desc">২৪ ভোল্ট টিউবুলার ব্যাটারির জন্য Bulk চার্জ <b>28.8V–29.2V</b> এবং Float চার্জ <b>27.0V–27.4V</b> রাখা নিরাপদ।</div>
+  </div>
+  <div class="prog-item">
+    <div class="prog-top"><span class="prog-code">Program 29 (Low DC Cut-off)</span><span class="prog-val">21.5V – 22.0V (24V)</span></div>
+    <div class="prog-desc">ব্যাটারি পুরোপুরি ডিপ-ডিসচার্জ হয়ে নষ্ট হওয়া ঠেকাতে ২৪V সিস্টেমে কাট-অফ ভোল্ট <b>21.5V</b>-এর নিচে নামাবেন না।</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>📝 আপনার নিজের ইনভার্টার সেটিংস নোট করুন</h2>
+  <label>ইনভার্টার মডেল</label>
+  <input type="text" id="invModel" placeholder="যেমন: PowMr 3.2kW 24V">
+  <label>প্রোগ্রাম নম্বর ও নাম</label>
+  <input type="text" id="progName" placeholder="যেমন: Program 01 - Output Priority">
+  <label>সেট করা মান (Value)</label>
+  <input type="text" id="progVal" placeholder="যেমন: SBU / 28.8V">
+  <button class="btn" onclick="saveSetting()">💾 সেটিংস সেভ করুন</button>
+  <div id="list"></div>
+</div>
+
+<script>
+let settings = JSON.parse(localStorage.getItem('solar_inv_settings') || '[]');
+function render(){
+  const list = document.getElementById('list');
+  list.innerHTML = settings.map((s,i)=>`
+    <div class="saved-item">
+      <div>
+        <div style="font-weight:700;color:#fff;font-size:14px;">${s.model} — ${s.name}</div>
+        <div style="color:#34d399;font-size:13px;">মান: ${s.val} <span style="color:#64748b;font-size:11px;">(${s.date})</span></div>
+      </div>
+      <button class="del-btn" onclick="delSetting(${i})">মুছুন</button>
+    </div>
+  `).join('');
+}
+function saveSetting(){
+  const model = document.getElementById('invModel').value.trim();
+  const name = document.getElementById('progName').value.trim();
+  const val = document.getElementById('progVal').value.trim();
+  if(!model || !name || !val) return alert('সবগুলো ঘর পূরণ করুন!');
+  settings.unshift({model, name, val, date: new Date().toLocaleDateString('bn-BD')});
+  localStorage.setItem('solar_inv_settings', JSON.stringify(settings));
+  document.getElementById('progName').value='';
+  document.getElementById('progVal').value='';
+  render();
+}
+function delSetting(i){
+  settings.splice(i,1);
+  localStorage.setItem('solar_inv_settings', JSON.stringify(settings));
+  render();
+}
+render();
+</script>
+</body>
+</html>
