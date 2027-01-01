@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ইনভার্টার ফল্ট কোড ও সমাধান</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f0f4f8; color: #1e293b; padding-bottom: 40px; }
+  .topbar { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .topbar h2 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .back-btn { background: rgba(255,255,255,0.18); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .container { max-width: 600px; margin: 14px auto; padding: 0 12px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .card h3 { font-size: 16px; color: #0f172a; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin: 10px 0 5px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 14px; background: #f8fafc; }
+  input:focus, select:focus { outline: none; border-color: #2563eb; background: #fff; }
+  .btn { width: 100%; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; margin-top: 14px; cursor: pointer; }
+  .result-box { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 10px; padding: 14px; margin-top: 14px; display: none; }
+  .result-box h4 { color: #1e40af; font-size: 15px; margin-bottom: 8px; }
+  .result-item { font-size: 14px; margin: 6px 0; line-height: 1.5; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-yellow { background: #fef9c3; color: #854d0e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .info-note { background: #f8fafc; border-left: 4px solid #3b82f6; padding: 10px 12px; font-size: 13px; color: #334155; border-radius: 6px; margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h2>🚨 ইনভার্টার ফল্ট কোড গাইড</h2>
+  <a href="solar.html" class="back-btn">⬅ সোলার হাব</a>
+</div>
+<div class="container">
+
+  <div class="card">
+    <h3>ইনভার্টার ব্র্যান্ড ও এরর কোড খুঁজুন</h3>
+    <label>ইনভার্টার ব্র্যান্ড নির্বাচন করুন</label>
+    <select id="brandSel" onchange="showFault()">
+      <option value="powmr">PowMr / Sumry / Must / Easun (হাইব্রিড)</option>
+      <option value="growatt">Growatt / SRNE</option>
+      <option value="deye">Deye / Sunsynk</option>
+    </select>
+    <label>ডিসপ্লেতে দেখানো ফল্ট / ওয়ার্নিং কোড</label>
+    <select id="codeSel" onchange="showFault()">
+      <option value="01">কোড 01 — ফ্যান লক বা বন্ধ (Fan Locked)</option>
+      <option value="02">কোড 02 — অতিরিক্ত তাপমাত্রা (Over Temperature)</option>
+      <option value="03">কোড 03 — ব্যাটারি ভোল্টেজ খুব বেশি (Battery Over Voltage)</option>
+      <option value="04">কোড 04 — ব্যাটারি লো / চার্জ শেষ (Battery Low Warning)</option>
+      <option value="05">কোড 05 — আউটপুট শর্ট সার্কিট (Output Short Circuited)</option>
+      <option value="06">কোড 06 — আউটপুট ভোল্টেজ অস্বাভাবিক (Output Voltage High)</option>
+      <option value="07">কোড 07 — ওভারলোড টাইমআউট (Overload Time Out)</option>
+      <option value="08">কোড 08 — ডিসি বাস ভোল্টেজ বেশি (Bus Voltage High)</option>
+      <option value="51">কোড 51 — ওভার কারেন্ট বা সার্জ (Over Current / Surge)</option>
+      <option value="58">কোড 58 — আউটপুট ভোল্টেজ কম (Output Voltage Low)</option>
+    </select>
+    <div class="result-box" id="faultRes" style="display:block;"></div>
+  </div>
+<script>
+const faults = {{
+  "01": {{ title: "ফ্যান লক (Fan Locked)", cause: "ইনভার্টারের কুলিং ফ্যানে ধুলো জমেছে বা ফ্যানটি আটকে গেছে।", fix: "ইনভার্টার বন্ধ করে ব্রাশ বা ব্লোয়ার দিয়ে ফ্যানের ধুলো পরিষ্কার করুন। ফ্যান না ঘুরলে নতুন ফ্যান লাগাতে হবে।" }},
+  "02": {{ title: "অতিরিক্ত গরম (Over Temperature)", cause: "ইনভার্টারের ভেতরের তাপমাত্রা ৭০°C ছাড়িয়ে গেছে বা বাতাস চলাচলের জায়গা কম।", fix: "লোড কিছুটা কমিয়ে দিন এবং ইনভার্টারের চারপাশে অন্তত ১ ফুট ফাঁকা জায়গা রাখুন যাতে বাতাস চলাচল করতে পারে।" }},
+  "03": {{ title: "ব্যাটারি ভোল্টেজ বেশি (Battery Over Voltage)", cause: "চার্জিং ভোল্টেজ সেটিংস ব্যাটারির ক্ষমতার চেয়ে বেশি দেওয়া হয়েছে।", fix: "সেটিংস থেকে Bulk এবং Float চার্জিং ভোল্টেজ কমিয়ে ব্যাটারির স্টিকার অনুযায়ী ঠিক করুন।" }},
+  "04": {{ title: "ব্যাটারি লো (Battery Voltage Low)", cause: "ব্যাটারির চার্জ প্রায় শেষ হয়ে গেছে এবং গ্রিড বা সোলার থেকে চার্জ হচ্ছে না।", fix: "অপ্রয়োজনীয় ভারী লোড বন্ধ করুন এবং ব্যাটারি চার্জ হওয়ার জন্য অপেক্ষা করুন।" }},
+  "05": {{ title: "আউটপুট শর্ট সার্কিট (Output Short Circuit)", cause: "ঘরের ওয়্যারিংয়ে ফেজ ও নিউট্রাল তার একসাথে লেগে গেছে বা কোনো যন্ত্র নষ্ট হয়েছে।", fix: "আউটপুট ব্রেকার নামিয়ে ঘরের লাইনের শর্ট সার্কিট চেক করে ঠিক করুন, তারপর ইনভার্টার রিস্টার্ট দিন।" }},
+  "06": {{ title: "আউটপুট ভোল্টেজ বেশি (Output Voltage High)", cause: "ইনভার্টারের ভেতরের ভোল্টেজ রেগুলেটর বা বোর্ডে সমস্যা দেখা দিয়েছে।", fix: "সব লোড খুলে ইনভার্টার বন্ধ করে ৫ মিনিট পর আবার চালু করুন। কোড থাকলে টেকনিশিয়ান দেখান।" }},
+  "07": {{ title: "ওভারলোড (Overload Time Out)", cause: "ইনভার্টারের ক্ষমতার (যেমন ৩২০০ ওয়াট) চেয়ে বেশি লোড একসাথে চালানো হয়েছে।", fix: "ফ্রিজ, পাম্প বা হিটারের মতো ভারী যন্ত্র বন্ধ করে লোড কমান এবং ইনভার্টার রিস্টার্ট করুন।" }},
+  "08": {{ title: "বাস ভোল্টেজ বেশি (Bus Voltage High)", cause: "সোলার প্যানেল থেকে হঠাৎ অতিরিক্ত ভোল্টেজ ইনভার্টারে ঢুকেছে।", fix: "সোলার ডিসি ব্রেকার বন্ধ করে প্যানেলের সিরিজ কানেকশন ভোল্টেজ (Voc) পরীক্ষা করুন।" }},
+  "51": {{ title: "ওভার কারেন্ট / সার্জ (Over Current)", cause: "মোটর বা ফ্রিজ চালু হওয়ার সময় হঠাৎ অতিরিক্ত স্টার্টিং কারেন্ট টেনেছে।", fix: "একসাথে একাধিক ভারী মোটর বা ফ্রিজ চালু করবেন না; লোড কমিয়ে রিস্টার্ট দিন।" }},
+  "58": {{ title: "আউটপুট ভোল্টেজ কম (Output Voltage Low)", cause: "ব্যাটারি দুর্বল অবস্থায় ভারী লোড দেওয়া হয়েছে বা ইনভার্টার বোর্ডে ত্রুটি।", fix: "ভারী লোড বন্ধ করে ব্যাটারি ফুল চার্জ করুন।" }}
+}};
+function showFault() {{
+  const c = document.getElementById('codeSel').value;
+  const f = faults[c];
+  document.getElementById('faultRes').innerHTML = `
+    <h4>⚠️ ${{f.title}}</h4>
+    <div class="result-item"><b>সম্ভাব্য কারণ:</b> ${{f.cause}}</div>
+    <div class="result-item" style="margin-top:8px;"><b>তাৎক্ষণিক সমাধান:</b> ${{f.fix}}</div>
+  `;
+}}
+showFault();
+</script>
+
+</div>
+</body>
+</html>
