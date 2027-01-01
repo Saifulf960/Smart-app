@@ -2,777 +2,355 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>সোলার প্রজেক্ট হাব - Smart Life</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>সোলার প্রজেক্ট হাব - ১৩টি ইঞ্জিনিয়ারিং টুল</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { background: #f0f4f8; color: #1e293b; padding-bottom: 40px; }
-  
-  /* Top Header */
-  .top-bar { background: #0f2942; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-  .top-bar h1 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
-  .home-btn { background: rgba(255,255,255,0.15); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
-
-  /* Hero Banner */
-  .hero { background: linear-gradient(135deg, #0284c7, #0ea5e9, #38bdf8); color: #fff; margin: 14px; padding: 18px; border-radius: 14px; position: relative; overflow: hidden; box-shadow: 0 4px 12px rgba(2,132,199,0.25); }
-  .hero h2 { font-size: 18px; margin-bottom: 4px; position: relative; z-index: 2; }
-  .hero p { font-size: 12.5px; opacity: 0.92; position: relative; z-index: 2; }
-  .sun-anim { position: absolute; right: -15px; top: -15px; width: 90px; height: 90px; background: radial-gradient(circle, #fde047 30%, rgba(253,224,71,0) 70%); border-radius: 50%; animation: pulseSun 3s infinite alternate; }
-  @keyframes pulseSun { from { transform: scale(0.95); opacity: 0.8; } to { transform: scale(1.15); opacity: 1; } }
-
-  /* Section Container */
-  .section-box { background: #fff; margin: 14px; padding: 14px; border-radius: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
-  .sec-title { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
-
-  /* Advanced Tools Grid (10 Tools) */
-  .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .tool-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px; text-decoration: none; color: #1e293b; display: flex; align-items: flex-start; gap: 9px; transition: 0.2s; }
-  .tool-card:active { transform: scale(0.98); background: #eff6ff; border-color: #93c5fd; }
-  .tool-card.full { grid-column: span 2; }
-  .tool-icon { font-size: 22px; background: #fff; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.06); flex-shrink: 0; }
-  .tool-info h3 { font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.25; margin-bottom: 2px; }
-  .tool-info p { font-size: 11px; color: #64748b; line-height: 1.3; }
-
-  /* Horizontal Tabs */
-  .tabs-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 14px 10px; scrollbar-width: none; }
-  .tabs-scroll::-webkit-scrollbar { display: none; }
-  .tab-btn { background: #fff; border: 1px solid #cbd5e1; color: #334155; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-  .tab-btn.active { background: #0056b3; color: #fff; border-color: #0056b3; box-shadow: 0 2px 6px rgba(0,86,179,0.3); }
-
-  .tab-content { display: none; }
-  .tab-content.active { display: block; }
-
-  /* Load Item Row */
-  .load-row { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #e2e8f0; }
-  .load-name { font-size: 13.5px; font-weight: 600; color: #1e293b; }
-  .load-watt { font-size: 11.5px; color: #64748b; }
-  .qty-ctrl { display: flex; align-items: center; gap: 10px; }
-  .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; font-size: 16px; font-weight: bold; color: #0f172a; cursor: pointer; }
-  .qty-val { font-size: 14px; font-weight: 700; min-width: 18px; text-align: center; }
-
-  /* Forms & Inputs */
-  .form-group { margin-bottom: 10px; }
-  .form-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
-  select, input[type="text"], input[type="number"], input[type="date"] { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13px; background: #fff; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn-primary { width: 100%; background: #0284c7; color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: #f1f5f9; color: #1e293b; overscroll-behavior-y: contain; padding-bottom: 30px; }
+  header { background: linear-gradient(135deg, #0369a1, #0f172a); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .back-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: bold; }
+  .container { max-width: 850px; margin: 0 auto; padding: 14px; }
+  .hero { background: linear-gradient(135deg, #0284c7, #1e40af); color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px; position: relative; overflow: hidden; }
+  .hero h1 { font-size: 20px; margin-bottom: 4px; }
+  .hero p { font-size: 13px; opacity: 0.9; }
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .tool-link { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); transition: 0.2s; }
+  .tool-link:active { transform: scale(0.97); background: #e0f2fe; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+  .tab-btn { background: #e2e8f0; border: none; padding: 9px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; white-space: nowrap; cursor: pointer; color: #334155; }
+  .tab-btn.active { background: #0284c7; color: #fff; }
+  .section { display: none; background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .section.active { display: block; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #475569; }
+  input, select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+  .btn { background: #0284c7; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
   .btn-green { background: #16a34a; }
-  .btn-outline { background: #fff; color: #0284c7; border: 1px solid #0284c7; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-
-  /* Result Summary Card */
-  .summary-card { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 1px solid #6ee7b7; padding: 13px; border-radius: 12px; margin-top: 12px; }
-  .summary-card h4 { color: #065f46; font-size: 14px; margin-bottom: 6px; }
-  .summary-item { font-size: 12.5px; color: #047857; margin-bottom: 3px; font-weight: 600; }
-
-  /* History List & Bulk Delete */
-  .hist-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-  .hist-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 8px; }
-  .hist-body { flex: 1; }
-  .hist-title { font-size: 13px; font-weight: 700; color: #0f172a; }
-  .hist-meta { font-size: 11px; color: #64748b; margin-top: 2px; }
-  .hist-actions { display: flex; gap: 6px; margin-top: 6px; }
-  .mini-btn { font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 600; }
-  .mini-del { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
-  .mini-share { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
-
-  /* Chart Bar */
-  .bar-wrap { margin-bottom: 8px; }
-  .bar-label { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; font-weight: 600; }
-  .bar-bg { background: #e2e8f0; height: 10px; border-radius: 6px; overflow: hidden; display: flex; }
-  .bar-imp { background: #ef4444; height: 100%; }
-  .bar-exp { background: #22c55e; height: 100%; }
+  .btn-red { background: #dc2626; }
+  .btn-purple { background: #7c3aed; }
+  .result-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 14px; line-height: 1.6; }
+  .hist-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 11px; margin-top: 10px; background: #f8fafc; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .bar-bg { background: #e2e8f0; height: 10px; border-radius: 6px; overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; background: #10b981; }
+  @media print { .no-print { display: none !important; } }
 </style>
 </head>
 <body>
 
-<div class="top-bar">
-  <h1>☀️ সোলার প্রজেক্ট হাব</h1>
-  <a href="index.html" class="home-btn">🏠 হোম</a>
-</div>
+<header class="no-print">
+  <a href="index.html" class="back-btn">← হোম</a>
+  <strong>☀️ সোলার প্রজেক্ট হাব</strong>
+  <span style="font-size:11px;background:#10b981;padding:3px 7px;border-radius:10px;">অফলাইন রেডি</span>
+</header>
 
-<div class="hero">
-  <div class="sun-anim"></div>
-  <h2>স্মার্ট গ্রিন এনার্জি সিস্টেম</h2>
-  <p>লোড ক্যালকুলেটর, ব্রেকার, নেট মিটারিং ও ১০টি ইঞ্জিনিয়ারিং টুল</p>
-</div>
-
-<!-- 10 Advanced Tools Grid (5 Previous + 5 New Engineering Tools) -->
-<div class="section-box">
-  <div class="sec-title">🛠️ অ্যাডভান্সড সোলার টুলস ও ইঞ্জিনিয়ারিং গাইড</div>
-  <div class="tools-grid">
-    <!-- Previous 5 Tools -->
-    <a href="tilt-guide.html" class="tool-card">
-      <div class="tool-icon">📐</div>
-      <div class="tool-info">
-        <h3>প্যানেল অ্যাঙ্গেল গাইড</h3>
-        <p>ঋতু অনুযায়ী কাত কোণ ও কম্পাস</p>
-      </div>
-    </a>
-    <a href="bill-compare.html" class="tool-card">
-      <div class="tool-icon">⚡</div>
-      <div class="tool-info">
-        <h3>বিল তুলনা ক্যালকুলেটর</h3>
-        <p>আগের ও পরের বিল সেভিংস</p>
-      </div>
-    </a>
-    <a href="safety-check.html" class="tool-card">
-      <div class="tool-icon">🔌</div>
-      <div class="tool-info">
-        <h3>সেফটি চেকলিস্ট</h3>
-        <p>ব্রেকার, SPD ও আর্থিং যাচাই</p>
-      </div>
-    </a>
-    <a href="weather-est.html" class="tool-card">
-      <div class="tool-icon">⛅</div>
-      <div class="tool-info">
-        <h3>আবহাওয়া উৎপাদন</h3>
-        <p>রোদ ও মেঘে ইউনিট হিসাব</p>
-      </div>
-    </a>
-    <a href="warranty-vault.html" class="tool-card">
-      <div class="tool-icon">🛠️</div>
-      <div class="tool-info">
-        <h3>ওয়ারেন্টি ভল্ট</h3>
-        <p>কার্ডের মেয়াদ ও দোকানের নম্বর</p>
-      </div>
-    </a>
-
-    <!-- New 5 Engineering Tools -->
-    <a href="wire-drop.html" class="tool-card">
-      <div class="tool-icon">🧵</div>
-      <div class="tool-info">
-        <h3>তারের সাইজ ও ড্রপ</h3>
-        <p>দূরত্ব অনুযায়ী mm ও ভোল্ট লস</p>
-      </div>
-    </a>
-    <a href="fault-codes.html" class="tool-card">
-      <div class="tool-icon">🚨</div>
-      <div class="tool-info">
-        <h3>ইনভার্টার ফল্ট কোড</h3>
-        <p>PowMr/Growatt এরর সমাধান</p>
-      </div>
-    </a>
-    <a href="temp-loss.html" class="tool-card">
-      <div class="tool-icon">🌡️</div>
-      <div class="tool-info">
-        <h3>তাপমাত্রা পাওয়ার লস</h3>
-        <p>গরমে প্যানেলের আসল ওয়াট</p>
-      </div>
-    </a>
-    <a href="roof-area.html" class="tool-card">
-      <div class="tool-icon">🏠</div>
-      <div class="tool-info">
-        <h3>ছাদের জায়গা প্ল্যানার</h3>
-        <p>বর্গফুট ও সারির ফাঁকা মাপ</p>
-      </div>
-    </a>
-    <a href="series-parallel.html" class="tool-card">
-      <div class="tool-icon">🔄</div>
-      <div class="tool-info">
-        <h3>সিরিজ ও প্যারালাল</h3>
-        <p>Max Voc সেফটি কানেকশন</p>
-      </div>
-    </a>
+<div class="container">
+  <div class="hero no-print">
+    <h1>স্মার্ট সোলার ইঞ্জিনিয়ারিং ড্যাশবোর্ড</h1>
+    <p>১৩টি বিশেষায়িত সোলার টুল, লোড ক্যালকুলেটর, ব্রেকার তালিকা ও নেট মিটারিং</p>
   </div>
-</div>
 
-<!-- Main Feature Tabs -->
-<div class="tabs-scroll">
-  <button class="tab-btn active" onclick="openTab('loadTab', this)">🧮 লোড ক্যালকুলেটর</button>
-  <button class="tab-btn" onclick="openTab('partsTab', this)">🔌 কেবল ও ব্রেকার</button>
-  <button class="tab-btn" onclick="openTab('netTab', this)">🔄 নেট মিটারিং</button>
-  <button class="tab-btn" onclick="openTab('invTab', this)">⚡ ইনভার্টার লগার</button>
-  <button class="tab-btn" onclick="openTab('roiTab', this)">🔋 ব্যাকআপ ও ROI</button>
-  <button class="tab-btn" onclick="openTab('maintTab', this)">🔔 মেইনটেন্যান্স</button>
-</div>
-
-<!-- TAB 1: LOAD CALCULATOR -->
-<div id="loadTab" class="tab-content active">
-  <div class="section-box">
-    <div class="sec-title">🧮 স্মার্ট সোলার ও লোড ক্যালকুলেটর</div>
-    <div id="appliancesList"></div>
-
-    <!-- Custom Appliance -->
-    <div style="background:#f1f5f9; padding:10px; border-radius:10px; margin-top:10px;">
-      <div style="font-size:12px; font-weight:700; margin-bottom:6px;">➕ কাস্টম যন্ত্র যোগ করুন</div>
-      <div class="grid-2">
-        <input type="text" id="custAppName" placeholder="যন্ত্রের নাম (যেমন: পানির পাম্প)">
-        <input type="number" id="custAppWatt" placeholder="ওয়াট (Watt)">
-      </div>
-      <button class="btn-outline" style="width:100%; margin-top:6px;" onclick="addCustomAppliance()">তালিকায় যোগ করুন</button>
-    </div>
-
-    <!-- Brand Selection with Custom Input -->
-    <div style="margin-top:14px;">
-      <div class="form-group">
-        <label>☀️ সোলার প্যানেল ব্র্যান্ড</label>
-        <select id="panelBrand" onchange="toggleCustom('panelBrand','panelCustom')">
-          <option value="Jinko Solar (N-Type)">Jinko Solar (N-Type)</option>
-          <option value="AIKO Solar (ABC)">AIKO Solar (ABC)</option>
-          <option value="LONGi Hi-MO">LONGi Hi-MO</option>
-          <option value="Trina Solar Vertex">Trina Solar Vertex</option>
-          <option value="Canadian Solar">Canadian Solar</option>
-          <option value="JA Solar">JA Solar</option>
-          <option value="CUSTOM">✍️ অন্য ব্র্যান্ড লিখুন (Custom)...</option>
-        </select>
-        <input type="text" id="panelCustom" placeholder="প্যানেল ব্র্যান্ডের নাম লিখুন" style="display:none; margin-top:5px;">
-      </div>
-
-      <div class="form-group">
-        <label>⚡ ইনভার্টার ব্র্যান্ড</label>
-        <select id="invBrand" onchange="toggleCustom('invBrand','invCustom')">
-          <option value="PowMr Hybrid">PowMr Hybrid</option>
-          <option value="Sumry / Must">Sumry / Must</option>
-          <option value="Growatt">Growatt</option>
-          <option value="SRNE">SRNE</option>
-          <option value="Deye Hybrid">Deye Hybrid</option>
-          <option value="Huawei">Huawei</option>
-          <option value="CUSTOM">✍️ অন্য ব্র্যান্ড লিখুন (Custom)...</option>
-        </select>
-        <input type="text" id="invCustom" placeholder="ইনভার্টার ব্র্যান্ডের নাম লিখুন" style="display:none; margin-top:5px;">
-      </div>
-
-      <div class="form-group">
-        <label>🔋 ব্যাটারি ব্র্যান্ড</label>
-        <select id="batBrand" onchange="toggleCustom('batBrand','batCustom')">
-          <option value="Rahimafrooz Tall Tubular">Rahimafrooz Tall Tubular</option>
-          <option value="Hamko Tubular">Hamko Tubular</option>
-          <option value="Eastern e-Max">Eastern e-Max</option>
-          <option value="LiFePO4 Lithium (24V/48V)">LiFePO4 Lithium (24V/48V)</option>
-          <option value="CUSTOM">✍️ অন্য ব্র্যান্ড লিখুন (Custom)...</option>
-        </select>
-        <input type="text" id="batCustom" placeholder="ব্যাটারি ব্র্যান্ডের নাম লিখুন" style="display:none; margin-top:5px;">
-      </div>
-    </div>
-
-    <div class="summary-card" id="loadResult"></div>
-    <button class="btn-primary btn-green" onclick="saveLoadHistory()">💾 এই হিসাবটি হিস্ট্রিতে সেভ করুন</button>
+  <div class="tools-grid no-print">
+    <a href="tilt-guide.html" class="tool-link">📐 প্যানেল অ্যাঙ্গেল গাইড</a>
+    <a href="bill-compare.html" class="tool-link">⚡ বিল তুলনা ক্যালকুলেটর</a>
+    <a href="safety-check.html" class="tool-link">🔌 সেফটি চেকলিস্ট</a>
+    <a href="weather-est.html" class="tool-link">☀️ আবহাওয়া উৎপাদন</a>
+    <a href="warranty-vault.html" class="tool-link">🛠️ ওয়ারেন্টি ভল্ট</a>
+    <a href="wire-drop.html" class="tool-link">📏 তারের সাইজ ও ড্রপ</a>
+    <a href="fault-codes.html" class="tool-link">🚨 ইনভার্টার ফল্ট কোড</a>
+    <a href="temp-loss.html" class="tool-link">🌡️ তাপমাত্রা পাওয়ার লস</a>
+    <a href="roof-area.html" class="tool-link">🏠 ছাদের জায়গা প্ল্যানার</a>
+    <a href="series-parallel.html" class="tool-link">🔄 সিরিজ ও প্যারালাল</a>
+    <a href="wiring-diagram.html" class="tool-link">🗺️ ওয়্যারিং ডায়াগ্রাম</a>
+    <a href="inverter-settings.html" class="tool-link">⚙️ ইনভার্টার সেটিংস</a>
+    <a href="battery-log.html" class="tool-link">💧 ব্যাটারি ভোল্টেজ লগ</a>
   </div>
-</div>
 
-<!-- TAB 2: CABLES & BREAKERS -->
-<div id="partsTab" class="tab-content">
-  <div class="section-box">
-    <div class="sec-title">🔌 কেবল, ব্রেকার ও আনুষঙ্গিক পার্টস</div>
-    <div class="form-group">
-      <label>পার্টসের ধরন</label>
-      <select id="partType">
-        <option value="ATS (Automatic Transfer Switch)">ATS (Automatic Transfer Switch)</option>
-        <option value="DC MCB ব্রেকার">DC MCB ব্রেকার</option>
-        <option value="AC MCB ব্রেকার">AC MCB ব্রেকার</option>
-        <option value="RCB / RCCB ব্রেকার">RCB / RCCB ব্রেকার</option>
-        <option value="80A WiFi স্মার্ট ব্রেকার">80A WiFi স্মার্ট ব্রেকার</option>
-        <option value="DC/AC SPD (সার্জ প্রোটেক্টর)">DC/AC SPD (সার্জ প্রোটেক্টর)</option>
-        <option value="DC সোলার কেবল (কপার)">DC সোলার কেবল (কপার)</option>
-        <option value="AC কেবল / তার">AC কেবল / তার</option>
-        <option value="DB বক্স ও MC4 কানেক্টর">DB বক্স ও MC4 কানেক্টর</option>
-      </select>
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('calc', this)">🧮 লোড ক্যালকুলেটর</button>
+    <button class="tab-btn" onclick="switchTab('parts', this)">🔌 কেবল ও ব্রেকার</button>
+    <button class="tab-btn" onclick="switchTab('net', this)">🔄 নেট মিটারিং ও লগার</button>
+    <button class="tab-btn" onclick="switchTab('adv', this)">🔋 ব্যাকআপ ও ROI</button>
+    <button class="tab-btn" onclick="switchTab('hist', this)">📜 হিস্ট্রি ও শেয়ার</button>
+  </div>
+
+  <!-- Tab 1: Load Calculator -->
+  <div id="tab-calc" class="section active">
+    <h3 style="margin-bottom:10px;">স্মার্ট লোড ও ব্র্যান্ড ক্যালকুলেটর</h3>
+    <div class="form-row">
+      <div><label>ফ্যান (75W) সংখ্যা</label><input type="number" id="cFan" value="3"></div>
+      <div><label>LED লাইট (15W) সংখ্যা</label><input type="number" id="cLight" value="6"></div>
     </div>
-    <div class="grid-2">
-      <div class="form-group">
+    <div class="form-row">
+      <div><label>টিভি / রাউটার (100W)</label><input type="number" id="cTv" value="1"></div>
+      <div><label>ফ্রিজ (150W) সংখ্যা</label><input type="number" id="cFridge" value="1"></div>
+    </div>
+    <div class="form-row">
+      <div><label>কাস্টম যন্ত্রের নাম</label><input type="text" id="cCustomName" placeholder="যেমন: পানির পাম্প"></div>
+      <div><label>কাস্টম ওয়াট (W)</label><input type="number" id="cCustomWatt" value="0"></div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>প্যানেল ব্র্যান্ড</label>
+        <select id="bPanel" onchange="toggleCustom('bPanel','bPanelCust')">
+          <option>Jinko Solar</option><option>AIKO Solar</option><option>LONGi Solar</option><option>Trina Solar</option><option>Canadian Solar</option><option value="custom">✍️ কাস্টম ব্র্যান্ড...</option>
+        </select>
+        <input type="text" id="bPanelCust" placeholder="ব্র্যান্ডের নাম" style="display:none;margin-top:5px;">
+      </div>
+      <div>
+        <label>ইনভার্টার ব্র্যান্ড</label>
+        <select id="bInv" onchange="toggleCustom('bInv','bInvCust')">
+          <option>PowMr</option><option>Sumry</option><option>Growatt</option><option>Deye</option><option>SRNE</option><option value="custom">✍️ কাস্টম ব্র্যান্ড...</option>
+        </select>
+        <input type="text" id="bInvCust" placeholder="ব্র্যান্ডের নাম" style="display:none;margin-top:5px;">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>ব্যাটারি ব্র্যান্ড</label>
+        <select id="bBat" onchange="toggleCustom('bBat','bBatCust')">
+          <option>LiFePO4 (লিথিয়াম)</option><option>Rahimafrooz</option><option>Hamko</option><option>Eastern (e-Max)</option><option value="custom">✍️ কাস্টম ব্র্যান্ড...</option>
+        </select>
+        <input type="text" id="bBatCust" placeholder="ব্র্যান্ডের নাম" style="display:none;margin-top:5px;">
+      </div>
+      <div><label>ব্যাকআপ সময় (ঘণ্টা)</label><input type="number" id="cHours" value="4"></div>
+    </div>
+    <button class="btn" onclick="calcLoad()">⚡ হিসাব বের করুন ও সেভ করুন</button>
+    <div id="loadResult" class="result-box" style="display:none;"></div>
+  </div>
+
+  <!-- Tab 2: Parts & Breakers -->
+  <div id="tab-parts" class="section">
+    <h3 style="margin-bottom:10px;">কেবল, ব্রেকার ও পার্টস হিসাব</h3>
+    <div class="form-row">
+      <div>
+        <label>পার্টসের নাম</label>
+        <select id="pItem">
+          <option>ATS সুইচ (Auto Transfer)</option>
+          <option>DC MCB ব্রেকার</option>
+          <option>AC MCB ব্রেকার</option>
+          <option>RCB / RCCB ব্রেকার</option>
+          <option>80A WiFi স্মার্ট ব্রেকার</option>
+          <option>DC/AC SPD (সার্জ প্রোটেক্টর)</option>
+          <option>সোলার কেবল (DC/AC Wire)</option>
+          <option>DB বক্স ও MC4 কানেক্টর</option>
+        </select>
+      </div>
+      <div>
         <label>ব্র্যান্ড</label>
-        <select id="partBrand" onchange="toggleCustom('partBrand','partBrandCustom')">
-          <option value="TOMZN">TOMZN</option>
-          <option value="GEYA">GEYA</option>
-          <option value="Tuya Smart">Tuya Smart</option>
-          <option value="Walton">Walton</option>
-          <option value="Energypac">Energypac</option>
-          <option value="ERO">ERO</option>
-          <option value="CNC">CNC</option>
-          <option value="Chint">Chint</option>
-          <option value="Schneider">Schneider</option>
-          <option value="BRB / BBS Cable">BRB / BBS Cable</option>
-          <option value="CUSTOM">✍️ কাস্টম ব্র্যান্ড...</option>
+        <select id="pBrand" onchange="toggleCustom('pBrand','pBrandCust')">
+          <option>TOMZN</option><option>GEYA</option><option>Walton</option><option>Energypac</option><option>ERO</option><option>CNC</option><option>Chint</option><option>Schneider</option><option>Tuya Smart</option><option value="custom">✍️ কাস্টম ব্র্যান্ড...</option>
         </select>
-        <input type="text" id="partBrandCustom" placeholder="ব্র্যান্ডের নাম লিখুন" style="display:none; margin-top:5px;">
+        <input type="text" id="pBrandCust" placeholder="ব্র্যান্ড লিখুন" style="display:none;margin-top:5px;">
       </div>
-      <div class="form-group">
+    </div>
+    <div class="form-row">
+      <div>
         <label>অ্যাম্পিয়ার / তারের সাইজ</label>
-        <select id="partSpec">
-          <option value="16A">16A</option>
-          <option value="20A">20A</option>
-          <option value="32A" selected>32A</option>
-          <option value="40A">40A</option>
-          <option value="63A">63A</option>
-          <option value="80A">80A</option>
-          <option value="100A">100A</option>
-          <option value="125A">125A</option>
-          <option value="4mm Cable">4mm Cable</option>
-          <option value="6mm Cable">6mm Cable</option>
-          <option value="8mm Cable">8mm Cable</option>
-          <option value="10mm Cable">10mm Cable</option>
-          <option value="16mm Cable">16mm Cable</option>
+        <select id="pSpec">
+          <option>16A</option><option>20A</option><option>32A</option><option>40A</option><option>63A</option><option>80A</option><option>100A</option><option>4mm কেবল</option><option>6mm কেবল</option><option>8mm কেবল</option><option>10mm কেবল</option>
         </select>
       </div>
+      <div><label>দাম (৳)</label><input type="number" id="pPrice" placeholder="0"></div>
     </div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>পরিমাণ (পিস / মিটার)</label>
-        <input type="number" id="partQty" value="1" min="1">
-      </div>
-      <div class="form-group">
-        <label>মোট দাম (টাকা)</label>
-        <input type="number" id="partPrice" placeholder="যেমন: 1200">
-      </div>
-    </div>
-    <button class="btn-primary" onclick="savePartItem()">➕ তালিকায় ও হিস্ট্রিতে যোগ করুন</button>
+    <button class="btn btn-green" onclick="savePart()">➕ পার্টস হিসাব সেভ করুন</button>
   </div>
-</div>
 
-<!-- TAB 3: NET METERING (12 MONTHS CALENDAR) -->
-<div id="netTab" class="tab-content">
-  <div class="section-box">
-    <div class="sec-title">🔄 নেট মিটারিং ও ১২ মাসের ক্যালেন্ডার ট্র্যাকার</div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>মাস নির্বাচন করুন</label>
-        <select id="nmMonth">
-          <option value="জানুয়ারি">জানুয়ারি</option>
-          <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
-          <option value="মার্চ">মার্চ</option>
-          <option value="এপ্রিল">এপ্রিল</option>
-          <option value="মে">মে</option>
-          <option value="জুন">জুন</option>
-          <option value="জুলাই">জুলাই</option>
-          <option value="আগস্ট">আগস্ট</option>
-          <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
-          <option value="অক্টোবর">অক্টোবর</option>
-          <option value="নভেম্বর">নভেম্বর</option>
-          <option value="ডিসেম্বর">ডিসেম্বর</option>
+  <!-- Tab 3: Net Metering & Inverter Logger -->
+  <div id="tab-net" class="section">
+    <h3 style="margin-bottom:10px;">🔄 নেট মিটারিং ও ইনভার্টার এনার্জি লগার</h3>
+    <div class="form-row">
+      <div>
+        <label>মাস সিলেক্ট করুন</label>
+        <select id="nMonth">
+          <option>জানুয়ারি</option><option>ফেব্রুয়ারি</option><option>মার্চ</option><option>এপ্রিল</option><option>মে</option><option>জুন</option>
+          <option>জুলাই</option><option>আগস্ট</option><option>সেপ্টেম্বর</option><option>অক্টোবর</option><option>নভেম্বর</option><option>ডিসেম্বর</option>
         </select>
       </div>
-      <div class="form-group">
-        <label>তারিখ</label>
-        <input type="date" id="nmDate">
-      </div>
+      <div><label>তারিখ</label><input type="date" id="nDate"></div>
     </div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>গ্রিড ইমপোর্ট (নেওয়া kWh)</label>
-        <input type="number" id="nmImport" placeholder="যেমন: 120">
-      </div>
-      <div class="form-group">
-        <label>গ্রিড এক্সপোর্ট (পাঠানো kWh)</label>
-        <input type="number" id="nmExport" placeholder="যেমন: 150">
-      </div>
+    <div class="form-row">
+      <div><label>সোলার উৎপাদন PV (kWh)</label><input type="number" id="nPv" value="0"></div>
+      <div><label>গ্রিড ইমপোর্ট / নেওয়া (kWh)</label><input type="number" id="nImp" value="0"></div>
     </div>
-    <button class="btn-primary" onclick="saveNetMetering()">💾 নেট মিটারিং হিসাব সেভ করুন</button>
-
-    <div style="margin-top:14px;">
-      <div class="sec-title" style="font-size:13.5px;">📊 ইমপোর্ট বনাম এক্সপোর্ট তুলনা চার্ট</div>
-      <div id="nmChartArea"></div>
+    <div class="form-row">
+      <div><label>গ্রিড এক্সপোর্ট / পাঠানো (kWh)</label><input type="number" id="nExp" value="0"></div>
+      <div><label>মোট আউটপুট লোড (kWh)</label><input type="number" id="nLoad" value="0"></div>
     </div>
-  </div>
-</div>
-
-<!-- TAB 4: INVERTER ENERGY LOGGER -->
-<div id="invTab" class="tab-content">
-  <div class="section-box">
-    <div class="sec-title">⚡ ইনভার্টার এনার্জি ও লোড লগার</div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>☀️ সোলার উৎপাদন (PV kWh)</label>
-        <input type="number" id="logPv" placeholder="যেমন: 8.5">
-      </div>
-      <div class="form-group">
-        <label>🔌 গ্রিড ইনপুট (kWh)</label>
-        <input type="number" id="logGrid" placeholder="যেমন: 2.0">
-      </div>
-    </div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>🔋 ব্যাটারি লোড (kWh)</label>
-        <input type="number" id="logBat" placeholder="যেমন: 3.2">
-      </div>
-      <div class="form-group">
-        <label>🏠 মোট আউটপুট লোড (kWh)</label>
-        <input type="number" id="logLoad" placeholder="যেমন: 10.5">
-      </div>
-    </div>
-    <button class="btn-primary btn-green" onclick="saveInverterLog()">💾 ইনভার্টার রিডিং সেভ করুন</button>
-  </div>
-</div>
-
-<!-- TAB 5: BACKUP TIME & ROI -->
-<div id="roiTab" class="tab-content">
-  <div class="section-box">
-    <div class="sec-title">🔋 ব্যাটারি ব্যাকআপ টাইম ক্যালকুলেটর</div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>ব্যাটারি ভোল্ট (V)</label>
-        <select id="bkVolt">
-          <option value="12">12V (১টি ব্যাটারি)</option>
-          <option value="24" selected>24V (২টি ব্যাটারি)</option>
-          <option value="48">48V (৪টি ব্যাটারি)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>ব্যাটারি ক্যাপাসিটি (Ah)</label>
-        <input type="number" id="bkAh" value="200">
-      </div>
-    </div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>ব্যাটারির ধরন</label>
-        <select id="bkType">
-          <option value="0.80">Tubular / Lead-Acid (80%)</option>
-          <option value="0.90">LiFePO4 Lithium (90%)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>রানিং লোড (Watts)</label>
-        <input type="number" id="bkLoad" value="500">
-      </div>
-    </div>
-    <button class="btn-primary" onclick="calcBackup()">⏱️ ব্যাকআপ সময় বের করুন</button>
-    <div class="summary-card" id="bkResult" style="display:none;"></div>
+    <button class="btn" onclick="saveNetLog()">📊 লগ সেভ ও চার্ট দেখুন</button>
+    <div id="netChartArea" class="result-box" style="display:none;"></div>
   </div>
 
-  <div class="section-box">
-    <div class="sec-title">💰 বিনিয়োগ ও টাকা উসুল (ROI) ক্যালকুলেটর</div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>সোলারে মোট খরচ (টাকা)</label>
-        <input type="number" id="roiCost" value="100000">
-      </div>
-      <div class="form-group">
-        <label>মাসিক বিদ্যুৎ সাশ্রয় (টাকা)</label>
-        <input type="number" id="roiSave" value="3500">
-      </div>
+  <!-- Tab 4: Backup & ROI -->
+  <div id="tab-adv" class="section">
+    <h3 style="margin-bottom:10px;">🔋 ব্যাটারি ব্যাকআপ ও 💰 টাকা উসুল (ROI)</h3>
+    <div class="form-row">
+      <div><label>ব্যাটারি ভোল্ট (12V / 24V / 48V)</label><input type="number" id="aVolt" value="24"></div>
+      <div><label>ব্যাটারি ক্যাপাসিটি (Ah)</label><input type="number" id="aAh" value="200"></div>
     </div>
-    <button class="btn-primary btn-green" onclick="calcROI()">📈 টাকা উসুলের সময় দেখুন</button>
-    <div class="summary-card" id="roiResult" style="display:none;"></div>
-  </div>
-</div>
+    <div class="form-row">
+      <div><label>রানিং লোড (Watts)</label><input type="number" id="aWatt" value="500"></div>
+      <div><label>ব্যাটারি ধরন</label><select id="aType"><option value="0.85">LiFePO4 লিথিয়াম (85%)</option><option value="0.60">টিউবুলার অ্যাসিড (60%)</option></select></div>
+    </div>
+    <button class="btn" onclick="calcBackup()">⏱️ ব্যাকআপ সময় বের করুন</button>
+    <div id="backupRes" class="result-box" style="display:none;"></div>
 
-<!-- TAB 6: MAINTENANCE REMINDER -->
-<div id="maintTab" class="tab-content">
-  <div class="section-box">
-    <div class="sec-title">🔔 সোলার মেইনটেন্যান্স ও ক্লিনিং রিমাইন্ডার</div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>কাজের বিবরণ</label>
-        <input type="text" id="maintTask" placeholder="যেমন: প্যানেল পানি দিয়ে ধোয়া">
-      </div>
-      <div class="form-group">
-        <label>পরবর্তী তারিখ</label>
-        <input type="date" id="maintDate">
-      </div>
+    <hr style="margin:16px 0;border:none;border-top:1px solid #e2e8f0;">
+    <div class="form-row">
+      <div><label>সোলারে মোট খরচ (৳)</label><input type="number" id="rCost" value="100000"></div>
+      <div><label>মাসিক বিদ্যুৎ সাশ্রয় (৳)</label><input type="number" id="rSave" value="3500"></div>
     </div>
-    <button class="btn-primary" onclick="addMaint()">➕ রিমাইন্ডার যোগ করুন</button>
-    <div id="maintList" style="margin-top:12px;"></div>
+    <button class="btn btn-green" onclick="calcROI()">💰 টাকা উসুল (ROI) হিসাব</button>
+    <div id="roiRes" class="result-box" style="display:none;"></div>
   </div>
-</div>
 
-<!-- SHARED SMART HISTORY SECTION -->
-<div class="section-box">
-  <div class="sec-title">📜 সংরক্ষিত সোলার হিস্ট্রি ও রিপোর্ট</div>
-  <div class="form-group">
-    <input type="text" id="histSearch" placeholder="🔍 ব্র্যান্ড, মাস বা তারিখ লিখে খুঁজুন..." onkeyup="renderHistory()">
-  </div>
-  <div class="hist-toolbar">
-    <label style="font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:5px;">
-      <input type="checkbox" id="selectAllBox" onchange="toggleSelectAll(this)"> সব সিলেক্ট
-    </label>
-    <div style="display:flex; gap:6px;">
-      <button class="mini-btn mini-del" onclick="deleteSelected()">🗑️ মার্ক ডিলিট</button>
-      <button class="mini-btn" onclick="window.print()">📄 PDF / প্রিন্ট</button>
-      <button class="mini-btn mini-share" onclick="shareAllSummary()">📲 শেয়ার</button>
+  <!-- Tab 5: History & Share -->
+  <div id="tab-hist" class="section">
+    <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <input type="text" id="searchBox" placeholder="🔍 ব্র্যান্ড বা তারিখ খুঁজুন..." onkeyup="renderSolarHist()" style="max-width:220px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-purple" onclick="window.print()">📄 PDF / প্রিন্ট</button>
+        <button class="btn btn-green" onclick="shareWhatsApp()">📲 শেয়ার</button>
+        <button class="btn btn-red" onclick="deleteMarkedSolar()">☑️ মার্ক ডিলিট</button>
+      </div>
     </div>
+    <div id="solarHistList"></div>
   </div>
-  <div id="historyContainer"></div>
 </div>
 
 <script>
-  // Default Appliances
-  let appliances = [
-    { name: 'LED লাইট (স্মার্ট)', watt: 15, qty: 4 },
-    { name: 'সিলিং ফ্যান (সাধারণ)', watt: 75, qty: 2 },
-    { name: 'BLDC স্মার্ট ফ্যান', watt: 30, qty: 1 },
-    { name: 'স্মার্ট LED টিভি', watt: 80, qty: 1 },
-    { name: 'WiFi রাউটার ও ONU', watt: 18, qty: 1 },
-    { name: 'ইনভার্টার ফ্রিজ', watt: 150, qty: 1 },
-    { name: 'ল্যাপটপ / ডেস্কটপ পিসি', watt: 120, qty: 0 },
-    { name: 'CCTV ক্যামেরা সেটআপ', watt: 25, qty: 0 }
-  ];
-
-  function openTab(tabId, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
     btn.classList.add('active');
+    if (id === 'hist') renderSolarHist();
   }
-
   function toggleCustom(selId, inpId) {
-    const val = document.getElementById(selId).value;
-    document.getElementById(inpId).style.display = (val === 'CUSTOM') ? 'block' : 'none';
+    document.getElementById(inpId).style.display = document.getElementById(selId).value === 'custom' ? 'block' : 'none';
   }
-
-  function getBrandVal(selId, inpId) {
-    const sel = document.getElementById(selId).value;
-    if (sel === 'CUSTOM') {
-      const custom = document.getElementById(inpId).value.trim();
-      return custom || 'কাস্টম ব্র্যান্ড';
-    }
-    return sel;
+  function getVal(selId, inpId) {
+    const s = document.getElementById(selId).value;
+    return s === 'custom' ? (document.getElementById(inpId).value.trim() || 'কাস্টম ব্র্যান্ড') : s;
   }
-
-  function renderAppliances() {
-    const list = document.getElementById('appliancesList');
-    list.innerHTML = '';
-    let totalW = 0;
-    appliances.forEach((item, idx) => {
-      totalW += item.watt * item.qty;
-      list.innerHTML += `
-        <div class="load-row">
-          <div>
-            <div class="load-name">${item.name}</div>
-            <div class="load-watt">${item.watt} Watt প্রতিটি</div>
-          </div>
-          <div class="qty-ctrl">
-            <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
-            <span class="qty-val">${item.qty}</span>
-            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
-          </div>
-        </div>`;
-    });
-    const recInv = Math.ceil((totalW * 1.3) / 100) * 100;
+  function addSolarRecord(title, detail) {
+    const list = JSON.parse(localStorage.getItem('solar_records') || '[]');
+    list.unshift({ id: Date.now(), title, detail, date: new Date().toLocaleString('bn-BD') });
+    localStorage.setItem('solar_records', JSON.stringify(list));
+  }
+  function calcLoad() {
+    const fan = (Number(document.getElementById('cFan').value) || 0) * 75;
+    const light = (Number(document.getElementById('cLight').value) || 0) * 15;
+    const tv = (Number(document.getElementById('cTv').value) || 0) * 100;
+    const fridge = (Number(document.getElementById('cFridge').value) || 0) * 150;
+    const custW = Number(document.getElementById('cCustomWatt').value) || 0;
+    const totalW = fan + light + tv + fridge + custW;
+    const hrs = Number(document.getElementById('cHours').value) || 4;
+    const panelB = getVal('bPanel', 'bPanelCust');
+    const invB = getVal('bInv', 'bInvCust');
+    const batB = getVal('bBat', 'bBatCust');
+    const recInv = Math.ceil((totalW * 1.3) / 1000 * 10) / 10;
     const recPanel = Math.ceil((totalW * 1.4) / 100) * 100;
-    document.getElementById('loadResult').innerHTML = `
-      <h4>📊 তাৎক্ষণিক সোলার হিসাব:</h4>
-      <div class="summary-item">⚡ মোট রানিং লোড: ${totalW} Watt</div>
-      <div class="summary-item">🔌 উপযুক্ত ইনভার্টার: কমপক্ষে ${recInv}W (${totalW > 1000 ? '24V/48V' : '12V/24V'})</div>
-      <div class="summary-item">☀️ প্রয়োজনীয় সোলার প্যানেল: প্রায় ${recPanel} Watt</div>
-    `;
+    const reqWh = totalW * hrs;
+    const msg = `মোট লোড: ${totalW}W | ইনভার্টার (${invB}): ${recInv}kW | প্যানেল (${panelB}): ${recPanel}W | ব্যাটারি (${batB}): ${reqWh}Wh (${hrs} ঘণ্টা ব্যাকআপ)`;
+    const box = document.getElementById('loadResult');
+    box.style.display = 'block';
+    box.innerHTML = `<strong>✅ প্রস্তাবিত সোলার সেটআপ:</strong><br>${msg}`;
+    addSolarRecord('লোড ক্যালকুলেটর হিসাব', msg);
   }
-
-  function changeQty(idx, delta) {
-    appliances[idx].qty = Math.max(0, appliances[idx].qty + delta);
-    renderAppliances();
+  function savePart() {
+    const item = document.getElementById('pItem').value;
+    const brand = getVal('pBrand', 'pBrandCust');
+    const spec = document.getElementById('pSpec').value;
+    const price = Number(document.getElementById('pPrice').value) || 0;
+    const detail = `${item} (${brand} - ${spec}) — দাম: ৳${price}`;
+    addSolarRecord('পার্টস ও ব্রেকার ক্রয়', detail);
+    alert('পার্টসের হিসাব হিস্ট্রিতে সেভ হয়েছে!');
   }
-
-  function addCustomAppliance() {
-    const name = document.getElementById('custAppName').value.trim();
-    const watt = parseInt(document.getElementById('custAppWatt').value);
-    if (!name || !watt || watt <= 0) return alert('যন্ত্রের সঠিক নাম ও ওয়াট দিন!');
-    appliances.push({ name, watt, qty: 1 });
-    document.getElementById('custAppName').value = '';
-    document.getElementById('custAppWatt').value = '';
-    renderAppliances();
-  }
-
-  function getHistory() {
-    return JSON.parse(localStorage.getItem('smart_solar_history') || '[]');
-  }
-
-  function saveHistoryEntry(title, detail) {
-    const list = getHistory();
-    const now = new Date().toLocaleString('bn-BD');
-    list.unshift({ id: Date.now(), title, detail, time: now });
-    localStorage.setItem('smart_solar_history', JSON.stringify(list));
-    renderHistory();
-  }
-
-  function saveLoadHistory() {
-    let totalW = appliances.reduce((sum, a) => sum + (a.watt * a.qty), 0);
-    const pBrand = getBrandVal('panelBrand', 'panelCustom');
-    const iBrand = getBrandVal('invBrand', 'invCustom');
-    const bBrand = getBrandVal('batBrand', 'batCustom');
-    saveHistoryEntry(`লোড হিসাব: ${totalW} Watt`, `প্যানেল: ${pBrand} | ইনভার্টার: ${iBrand} | ব্যাটারি: ${bBrand}`);
-    alert('লোড ও ব্র্যান্ডের হিসাব হিস্ট্রিতে সেভ হয়েছে!');
-  }
-
-  function savePartItem() {
-    const type = document.getElementById('partType').value;
-    const brand = getBrandVal('partBrand', 'partBrandCustom');
-    const spec = document.getElementById('partSpec').value;
-    const qty = document.getElementById('partQty').value || 1;
-    const price = document.getElementById('partPrice').value || 0;
-    saveHistoryEntry(`${type} (${brand})`, `সাইজ: ${spec} | পরিমাণ: ${qty} | দাম: ${price} টাকা`);
-    document.getElementById('partPrice').value = '';
-    alert('পার্টসের হিসাব সেভ হয়েছে!');
-  }
-
-  function saveNetMetering() {
-    const month = document.getElementById('nmMonth').value;
-    const date = document.getElementById('nmDate').value || 'তারিখ নেই';
-    const imp = parseFloat(document.getElementById('nmImport').value) || 0;
-    const exp = parseFloat(document.getElementById('nmExport').value) || 0;
-    const net = (exp - imp).toFixed(1);
-    const status = net >= 0 ? `গ্রিডে জমা +${net} kWh` : `বিল বাকি ${Math.abs(net)} kWh`;
-    saveHistoryEntry(`নেট মিটারিং (${month})`, `তারিখ: ${date} | ইমপোর্ট: ${imp} kWh | এক্সপোর্ট: ${exp} kWh (${status})`);
-    
-    let nmData = JSON.parse(localStorage.getItem('smart_nm_chart') || '[]');
-    nmData.unshift({ month, imp, exp });
-    localStorage.setItem('smart_nm_chart', JSON.stringify(nmData.slice(0, 12)));
-    renderChart();
-    alert('নেট মিটারিং হিসাব সেভ হয়েছে!');
-  }
-
-  function renderChart() {
-    const nmData = JSON.parse(localStorage.getItem('smart_nm_chart') || '[]');
-    const area = document.getElementById('nmChartArea');
-    if (nmData.length === 0) {
-      area.innerHTML = '<div style="font-size:12px; color:#64748b;">এখনো কোনো মাসের ডাটা সেভ করা হয়নি।</div>';
-      return;
-    }
-    area.innerHTML = nmData.map(d => {
-      const tot = (d.imp + d.exp) || 1;
-      const impPct = Math.round((d.imp / tot) * 100);
-      const expPct = 100 - impPct;
-      return `
-        <div class="bar-wrap">
-          <div class="bar-label"><span>${d.month}</span><span>ইমপোর্ট: ${d.imp} | এক্সপোর্ট: ${d.exp} kWh</span></div>
-          <div class="bar-bg">
-            <div class="bar-imp" style="width:${impPct}%"></div>
-            <div class="bar-exp" style="width:${expPct}%"></div>
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  function saveInverterLog() {
-    const pv = parseFloat(document.getElementById('logPv').value) || 0;
-    const grid = parseFloat(document.getElementById('logGrid').value) || 0;
-    const bat = parseFloat(document.getElementById('logBat').value) || 0;
-    const load = parseFloat(document.getElementById('logLoad').value) || 0;
+  function saveNetLog() {
+    const month = document.getElementById('nMonth').value;
+    const date = document.getElementById('nDate').value || 'আজ';
+    const pv = Number(document.getElementById('nPv').value) || 0;
+    const imp = Number(document.getElementById('nImp').value) || 0;
+    const exp = Number(document.getElementById('nExp').value) || 0;
+    const load = Number(document.getElementById('nLoad').value) || 0;
+    const netUnit = (exp - imp).toFixed(1);
     const savePct = load > 0 ? Math.min(100, Math.round((pv / load) * 100)) : 0;
-    saveHistoryEntry(`ইনভার্টার লগ (সোলার সাশ্রয় ${savePct}%)`, `PV: ${pv} kWh | গ্রিড: ${grid} kWh | ব্যাটারি: ${bat} kWh | মোট লোড: ${load} kWh`);
-    alert('ইনভার্টার এনার্জি রিডিং সেভ হয়েছে!');
+    const detail = `${month} (${date}) | PV: ${pv} kWh | ইমপোর্ট: ${imp} kWh | এক্সপোর্ট: ${exp} kWh | নেট: ${netUnit} kWh | সোলার সাশ্রয়: ${savePct}%`;
+    addSolarRecord('নেট মিটারিং ও ইনভার্টার লগ', detail);
+    const area = document.getElementById('netChartArea');
+    area.style.display = 'block';
+    area.innerHTML = `<strong>📊 ${month} মাসের সারসংক্ষেপ:</strong><br>${detail}<div class="bar-bg"><div class="bar-fill" style="width:${savePct}%"></div></div>`;
   }
-
   function calcBackup() {
-    const v = parseFloat(document.getElementById('bkVolt').value);
-    const ah = parseFloat(document.getElementById('bkAh').value) || 0;
-    const eff = parseFloat(document.getElementById('bkType').value);
-    const load = parseFloat(document.getElementById('bkLoad').value) || 1;
-    const usableWh = v * ah * eff;
-    const hrs = usableWh / load;
-    const h = Math.floor(hrs);
-    const m = Math.round((hrs - h) * 60);
-    const res = document.getElementById('bkResult');
-    res.style.display = 'block';
-    res.innerHTML = `<h4>⏱️ আনুমানিক ব্যাকআপ সময়:</h4><div class="summary-item">${load}W লোডে চলবে প্রায় ${h} ঘণ্টা ${m} মিনিট (ব্যবহারযোগ্য শক্তি: ${Math.round(usableWh)} Wh)</div>`;
+    const v = Number(document.getElementById('aVolt').value) || 24;
+    const ah = Number(document.getElementById('aAh').value) || 200;
+    const w = Number(document.getElementById('aWatt').value) || 500;
+    const eff = Number(document.getElementById('aType').value) || 0.85;
+    const hours = ((v * ah * eff) / w).toFixed(2);
+    const box = document.getElementById('backupRes');
+    box.style.display = 'block';
+    box.innerHTML = `<strong>⏱️ সম্ভাব্য ব্যাকআপ সময়:</strong> প্রায় <strong>${hours} ঘণ্টা</strong> চলবে।`;
   }
-
   function calcROI() {
-    const cost = parseFloat(document.getElementById('roiCost').value) || 0;
-    const save = parseFloat(document.getElementById('roiSave').value) || 1;
+    const cost = Number(document.getElementById('rCost').value) || 0;
+    const save = Number(document.getElementById('rSave').value) || 1;
     const months = Math.ceil(cost / save);
-    const yrs = (months / 12).toFixed(1);
-    const res = document.getElementById('roiResult');
-    res.style.display = 'block';
-    res.innerHTML = `<h4>📈 টাকা উসুলের সময়:</h4><div class="summary-item">মোট সময় লাগবে প্রায় ${months} মাস (প্রায় ${yrs} বছর)। এরপর থেকে বিদ্যুৎ একদম ফ্রি!</div>`;
+    const years = (months / 12).toFixed(1);
+    const box = document.getElementById('roiRes');
+    box.style.display = 'block';
+    box.innerHTML = `<strong>💰 টাকা উসুল সময়:</strong> প্রায় <strong>${months} মাস (${years} বছর)</strong>-এ পুরো বিনিয়োগ উঠে আসবে।`;
   }
-
-  function addMaint() {
-    const task = document.getElementById('maintTask').value.trim();
-    const date = document.getElementById('maintDate').value;
-    if (!task) return alert('কাজের বিবরণ লিখুন!');
-    const list = JSON.parse(localStorage.getItem('smart_solar_maint') || '[]');
-    list.unshift({ id: Date.now(), task, date: date || 'তারিখ নির্ধারিত নয়', done: false });
-    localStorage.setItem('smart_solar_maint', JSON.stringify(list));
-    document.getElementById('maintTask').value = '';
-    renderMaint();
-  }
-
-  function renderMaint() {
-    const list = JSON.parse(localStorage.getItem('smart_solar_maint') || '[]');
-    const area = document.getElementById('maintList');
-    area.innerHTML = list.map((m, i) => `
+  function renderSolarHist() {
+    const q = (document.getElementById('searchBox').value || '').toLowerCase();
+    const list = JSON.parse(localStorage.getItem('solar_records') || '[]').filter(i =>
+      i.title.toLowerCase().includes(q) || i.detail.toLowerCase().includes(q) || i.date.toLowerCase().includes(q)
+    );
+    const box = document.getElementById('solarHistList');
+    if (!list.length) { box.innerHTML = '<p style="color:#64748b;font-size:13px;">কোনো হিস্ট্রি পাওয়া যায়নি।</p>'; return; }
+    box.innerHTML = list.map(i => `
       <div class="hist-card">
-        <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMaint(${i})">
-        <div class="hist-body" style="${m.done ? 'text-decoration:line-through;opacity:0.6;' : ''}">
-          <div class="hist-title">${m.task}</div>
-          <div class="hist-meta">📅 তারিখ: ${m.date}</div>
-        </div>
-        <button class="mini-btn mini-del" onclick="delMaint(${i})">🗑️</button>
-      </div>`).join('');
-  }
-
-  function toggleMaint(i) {
-    const list = JSON.parse(localStorage.getItem('smart_solar_maint') || '[]');
-    list[i].done = !list[i].done;
-    localStorage.setItem('smart_solar_maint', JSON.stringify(list));
-    renderMaint();
-  }
-
-  function delMaint(i) {
-    const list = JSON.parse(localStorage.getItem('smart_solar_maint') || '[]');
-    list.splice(i, 1);
-    localStorage.setItem('smart_solar_maint', JSON.stringify(list));
-    renderMaint();
-  }
-
-  function renderHistory() {
-    const q = document.getElementById('histSearch').value.toLowerCase();
-    const list = getHistory().filter(item => item.title.toLowerCase().includes(q) || item.detail.toLowerCase().includes(q) || item.time.toLowerCase().includes(q));
-    const container = document.getElementById('historyContainer');
-    if (list.length === 0) {
-      container.innerHTML = '<div style="font-size:12.5px; color:#64748b; text-align:center; padding:12px;">কোনো হিস্ট্রি পাওয়া যায়নি।</div>';
-      return;
-    }
-    container.innerHTML = list.map(item => `
-      <div class="hist-card">
-        <input type="checkbox" class="hist-chk" value="${item.id}">
-        <div class="hist-body">
-          <div class="hist-title">${item.title}</div>
-          <div class="hist-meta">${item.detail}</div>
-          <div class="hist-meta">🕒 ${item.time}</div>
-          <div class="hist-actions">
-            <button class="mini-btn mini-share" onclick="shareSingle('${item.title}', '${item.detail}', '${item.time}')">📲 শেয়ার</button>
-            <button class="mini-btn mini-del" onclick="deleteSingle(${item.id})">🗑️ ডিলিট</button>
+        <div style="display:flex;gap:8px;align-items:flex-start;">
+          <input type="checkbox" class="sol-chk no-print" value="${i.id}" style="width:17px;height:17px;margin-top:3px;">
+          <div>
+            <strong style="color:#0369a1;font-size:14px;">${i.title}</strong>
+            <div style="font-size:13px;margin-top:3px;">${i.detail}</div>
+            <div style="font-size:11px;color:#64748b;margin-top:3px;">🕒 ${i.date}</div>
           </div>
         </div>
-      </div>`).join('');
+        <button class="btn btn-red no-print" style="padding:5px 8px;font-size:12px;" onclick="delSingleSolar(${i.id})">🗑️</button>
+      </div>
+    `).join('');
   }
-
-  function deleteSingle(id) {
-    const list = getHistory().filter(item => item.id !== id);
-    localStorage.setItem('smart_solar_history', JSON.stringify(list));
-    renderHistory();
+  function delSingleSolar(id) {
+    let list = JSON.parse(localStorage.getItem('solar_records') || '[]');
+    list = list.filter(i => i.id !== id);
+    localStorage.setItem('solar_records', JSON.stringify(list));
+    renderSolarHist();
   }
-
-  function toggleSelectAll(src) {
-    document.querySelectorAll('.hist-chk').forEach(cb => cb.checked = src.checked);
+  function deleteMarkedSolar() {
+    const ids = Array.from(document.querySelectorAll('.sol-chk:checked')).map(c => Number(c.value));
+    if (!ids.length) return alert('ডিলিট করার জন্য টিক দিন');
+    let list = JSON.parse(localStorage.getItem('solar_records') || '[]');
+    list = list.filter(i => !ids.includes(i.id));
+    localStorage.setItem('solar_records', JSON.stringify(list));
+    renderSolarHist();
   }
+  function shareWhatsApp() {
+    const list = JSON.parse(localStorage.getItem('solar_records') || '[]').slice(0, 5);
+    if (!list.length) return alert('শেয়ার করার মতো কোনো হিসাব নেই');
+    const text = "☀️ Smart Life সোলার রিপোর্ট:
 
-  function deleteSelected() {
-    const checked = Array.from(document.querySelectorAll('.hist-chk:checked')).map(cb => Number(cb.value));
-    if (checked.length === 0) return alert('ডিলিট করার জন্য অন্তত একটি হিস্ট্রি মার্ক করুন!');
-    const list = getHistory().filter(item => !checked.includes(item.id));
-    localStorage.setItem('smart_solar_history', JSON.stringify(list));
-    document.getElementById('selectAllBox').checked = false;
-    renderHistory();
-  }
-
-  function shareSingle(title, detail, time) {
-    const text = `☀️ Smart Life সোলার রিপোর্ট:\n${title}\n${detail}\nসময়: ${time}`;
+" + list.map(i => `• ${i.title}: ${i.detail} (${i.date})`).join('
+');
     if (navigator.share) {
       navigator.share({ title: 'Smart Life সোলার রিপোর্ট', text }).catch(() => {});
     } else {
-      navigator.clipboard.writeText(text);
-      alert('রিপোর্ট কপি হয়েছে! এখন WhatsApp বা IMO-তে পেস্ট করে পাঠাতে পারেন।');
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     }
   }
-
-  function shareAllSummary() {
-    const list = getHistory().slice(0, 5);
-    if (list.length === 0) return alert('শেয়ার করার মতো কোনো হিস্ট্রি নেই!');
-    const text = '☀️ Smart Life সোলার সামারি:\n\n' + list.map(i => `• ${i.title}: ${i.detail}`).join('\n');
-    if (navigator.share) {
-      navigator.share({ title: 'Smart Life সোলার সামারি', text }).catch(() => {});
-    } else {
-      navigator.clipboard.writeText(text);
-      alert('সামারি কপি হয়েছে! এখন বন্ধুদের সাথে শেয়ার করুন।');
-    }
-  }
-
-  // Initialize
-  renderAppliances();
-  renderChart();
-  renderMaint();
-  renderHistory();
 </script>
 </body>
 </html>

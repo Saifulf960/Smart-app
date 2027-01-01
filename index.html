@@ -2,289 +2,248 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Smart Life - হোম হাব</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Life - প্রজেক্ট ও খামার হাব</title>
 <style>
-  :root {
-    --primary: #0f172a;
-    --accent: #3b82f6;
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #1e293b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { background: var(--bg); color: var(--text); overscroll-behavior-y: contain; padding-bottom: 40px; }
-  
-  /* Header */
-  .topbar {
-    background: linear-gradient(135deg, #0f172a, #1e3a8a);
-    color: white;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-  }
-  .menu-btn { font-size: 24px; background: none; border: none; color: white; cursor: pointer; padding: 4px 8px; }
-  .brand-title { font-size: 19px; font-weight: bold; display: flex; align-items: center; gap: 6px; }
-  .badge { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 20px; font-size: 12px; }
-
-  /* Sidebar */
-  .sidebar-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.5); z-index: 200; display: none;
-  }
-  .sidebar {
-    position: fixed; top: 0; left: -280px; width: 270px; height: 100%;
-    background: #0f172a; color: white; z-index: 201; transition: 0.3s;
-    padding: 20px 16px; overflow-y: auto;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: #f0f4f8; color: #1e293b; overscroll-behavior-y: contain; }
+  header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  .menu-btn { font-size: 24px; background: none; border: none; color: #fff; cursor: pointer; }
+  .logo-title { font-size: 20px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+  .offline-badge { font-size: 11px; background: #10b981; padding: 3px 8px; border-radius: 12px; font-weight: bold; }
+  .sidebar { position: fixed; top: 0; left: -270px; width: 260px; height: 100%; background: #0f172a; color: #fff; transition: 0.3s; z-index: 200; padding-top: 20px; overflow-y: auto; }
   .sidebar.open { left: 0; }
-  .sidebar-header {
-    font-size: 20px; font-weight: bold; padding-bottom: 15px;
-    border-bottom: 1px solid #334155; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
-  }
-  .nav-item {
-    display: flex; align-items: center; gap: 12px; padding: 12px 10px;
-    color: #e2e8f0; text-decoration: none; border-radius: 8px; margin-bottom: 6px;
-    font-size: 15px; cursor: pointer; transition: 0.2s;
-  }
-  .nav-item:hover, .nav-item.active { background: #1e293b; color: #38bdf8; }
-
-  /* Grid Cards */
-  .container { padding: 16px; max-width: 600px; margin: auto; }
-  .section-title { font-size: 17px; font-weight: bold; margin-bottom: 12px; color: #0f172a; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
-  .hub-card {
-    background: white; border-radius: 14px; padding: 16px 12px; text-align: center;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.06); cursor: pointer; transition: transform 0.2s;
-    border: 1px solid #e2e8f0; text-decoration: none; color: inherit; display: block;
-    position: relative; overflow: hidden;
-  }
-  .hub-card:active { transform: scale(0.97); }
-  .anim-icon { font-size: 38px; display: inline-block; margin-bottom: 8px; }
-  .spin-sun { animation: spin 10s linear infinite; }
-  .float-anim { animation: float 2.5s ease-in-out infinite; }
-  .walk-anim { animation: walk 1.8s ease-in-out infinite alternate; }
+  .sidebar-header { padding: 0 20px 15px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+  .sidebar a { display: block; padding: 13px 20px; color: #cbd5e1; text-decoration: none; border-bottom: 1px solid #1e293b; font-size: 15px; cursor: pointer; }
+  .sidebar a:hover { background: #1e293b; color: #38bdf8; }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 150; }
+  .overlay.show { display: block; }
+  .container { max-width: 800px; margin: 0 auto; padding: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .card { border-radius: 16px; padding: 16px; color: #fff; position: relative; overflow: hidden; cursor: pointer; min-height: 145px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 6px 15px rgba(0,0,0,0.12); transition: transform 0.2s; }
+  .card:active { transform: scale(0.97); }
+  .card h3 { font-size: 17px; z-index: 2; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+  .card p { font-size: 12px; opacity: 0.92; z-index: 2; }
+  .solar-bg { background: linear-gradient(135deg, #0284c7, #0369a1); }
+  .duck-bg { background: linear-gradient(135deg, #0d9488, #115e59); }
+  .cattle-bg { background: linear-gradient(135deg, #16a34a, #14532d); }
+  .poultry-bg { background: linear-gradient(135deg, #d97706, #92400e); }
+  .fish-bg { background: linear-gradient(135deg, #2563eb, #1e3a8a); }
+  .pigeon-bg { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
+  .anim-sun { position: absolute; top: 10px; right: 12px; font-size: 32px; animation: spin 10s linear infinite; }
+  .anim-swim { position: absolute; bottom: 8px; right: 12px; font-size: 28px; animation: swim 3s ease-in-out infinite alternate; }
+  .anim-walk { position: absolute; bottom: 8px; right: 12px; font-size: 28px; animation: bounce 2s infinite; }
+  .anim-fly { position: absolute; top: 12px; right: 14px; font-size: 28px; animation: fly 2.5s ease-in-out infinite alternate; }
   @keyframes spin { 100% { transform: rotate(360deg); } }
-  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-  @keyframes walk { 0% { transform: translateX(-5px); } 100% { transform: translateX(5px); } }
-  .card-title { font-size: 15px; font-weight: bold; margin-bottom: 4px; color: #0f172a; }
-  .card-sub { font-size: 12px; color: #64748b; }
-
-  /* Farm Modal / Section */
-  .farm-box { background: white; border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 16px; display: none; }
-  .farm-box.active { display: block; }
-  input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
-  .btn { background: #2563eb; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; }
-  .btn-danger { background: #ef4444; }
-  .btn-outline { background: white; color: #0f172a; border: 1px solid #cbd5e1; }
-  .hist-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
-  .backup-bar { display: flex; gap: 10px; margin-top: 10px; }
+  @keyframes swim { 0% { transform: translateX(0) rotate(-3deg); } 100% { transform: translateX(-14px) rotate(3deg); } }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes fly { 0% { transform: translate(0, 0); } 100% { transform: translate(-12px, -8px); } }
+  .panel { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 18px; display: none; }
+  .panel.active { display: block; }
+  .form-group { margin-bottom: 12px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+  .btn { background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .btn-danger { background: #dc2626; }
+  .btn-success { background: #16a34a; }
+  .hist-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; }
+  .hist-left { display: flex; align-items: flex-start; gap: 10px; }
+  .hist-left input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; }
+  .backup-bar { background: #fff; padding: 14px; border-radius: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
 </style>
 </head>
 <body>
 
-<div class="topbar">
+<header>
   <button class="menu-btn" onclick="toggleMenu()">☰</button>
-  <div class="brand-title">⚡ Smart Life</div>
-  <div class="badge">হোম হাব</div>
-</div>
+  <div class="logo-title">🌟 Smart Life <span class="offline-badge" id="netStatus">অফলাইন রেডি</span></div>
+  <div style="width:24px;"></div>
+</header>
 
-<div class="sidebar-overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 <div class="sidebar" id="sidebar">
-  <div class="sidebar-header">⚡ Smart Life মেনু</div>
-  <a class="nav-item active" onclick="showHome()">🏠 হোম ড্যাশবোর্ড</a>
-  <a class="nav-item" href="solar.html">☀️ সোলার প্রজেক্ট হাব</a>
-  <a class="nav-item" onclick="openFarm('duck')">🦆 হাঁসের খামার হিসাব</a>
-  <a class="nav-item" onclick="openFarm('cattle')">🐄 গরুর খামার হিসাব</a>
-  <a class="nav-item" onclick="openFarm('chicken')">🐔 মুরগির খামার হিসাব</a>
-  <a class="nav-item" onclick="openFarm('fish')">🐟 মাছের খামার হিসাব</a>
-  <a class="nav-item" onclick="openFarm('pigeon')">🕊️ কবুতরের খামার হিসাব</a>
+  <div class="sidebar-header">
+    <strong>মেনুবার</strong>
+    <button onclick="toggleMenu()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
+  </div>
+  <a onclick="showHome()">🏠 হোম ড্যাশবোর্ড</a>
+  <a href="solar.html">☀️ সোলার প্রজেক্ট হাব</a>
+  <a onclick="openFarm('duck', 'হাঁসের খামার')">🦆 হাঁসের খামার</a>
+  <a onclick="openFarm('cattle', 'গরুর খামার')">🐄 গরুর খামার</a>
+  <a onclick="openFarm('poultry', 'মুরগির খামার')">🐓 মুরগির খামার</a>
+  <a onclick="openFarm('fish', 'মাছের খামার')">🐟 মাছের খামার</a>
+  <a onclick="openFarm('pigeon', 'কবুতরের খামার')">🕊️ কবুতরের খামার</a>
 </div>
 
 <div class="container">
   <div id="homeView">
-    <div class="section-title">🚀 আপনার প্রজেক্ট ও খামারসমূহ</div>
     <div class="grid">
-      <a href="solar.html" class="hub-card" style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fde68a;">
-        <span class="anim-icon spin-sun">☀️</span>
-        <div class="card-title">সোলার প্রজেক্ট হাব</div>
-        <div class="card-sub">ক্যালকুলেটর, ব্রেকার ও সব গাইড</div>
-      </a>
-      <div class="hub-card" onclick="openFarm('duck')">
-        <span class="anim-icon float-anim">🦆</span>
-        <div class="card-title">হাঁসের খামার</div>
-        <div class="card-sub">খাদ্য, ভ্যাকসিন ও আয়-ব্যয়</div>
+      <div class="card solar-bg" onclick="window.location.href='solar.html'">
+        <div class="anim-sun">☀️</div>
+        <h3>সোলার প্রজেক্ট</h3>
+        <p>১৩টি ইঞ্জিনিয়ারিং টুল, ক্যালকুলেটর ও নেট মিটারিং</p>
       </div>
-      <div class="hub-card" onclick="openFarm('cattle')">
-        <span class="anim-icon walk-anim">🐄</span>
-        <div class="card-title">গরুর খামার</div>
-        <div class="card-sub">খাদ্য ও চিকিৎসার হিসাব</div>
+      <div class="card duck-bg" onclick="openFarm('duck', 'হাঁসের খামার')">
+        <div class="anim-swim">🦆</div>
+        <h3>হাঁসের খামার</h3>
+        <p>খাবার, বাচ্চা ও দৈনিক খরচের হিসাব</p>
       </div>
-      <div class="hub-card" onclick="openFarm('chicken')">
-        <span class="anim-icon walk-anim">🐔</span>
-        <div class="card-title">মুরগির খামার</div>
-        <div class="card-sub">ফিড ও ডিমের হিসাব</div>
+      <div class="card cattle-bg" onclick="openFarm('cattle', 'গরুর খামার')">
+        <div class="anim-walk">🐄</div>
+        <h3>গরুর খামার</h3>
+        <p>খাদ্য, চিকিৎসা ও ওজনের রেকর্ড</p>
       </div>
-      <div class="hub-card" onclick="openFarm('fish')">
-        <span class="anim-icon float-anim">🐟</span>
-        <div class="card-title">মাছের খামার</div>
-        <div class="card-sub">পোনা, খাবার ও বাচ্চার তথ্য</div>
+      <div class="card poultry-bg" onclick="openFarm('poultry', 'মুরগির খামার')">
+        <div class="anim-walk">🐓</div>
+        <h3>মুরগির খামার</h3>
+        <p>ফিড, ডিম ও ভ্যাকসিন হিসাব</p>
       </div>
-      <div class="hub-card" onclick="openFarm('pigeon')">
-        <span class="anim-icon float-anim">🕊️</span>
-        <div class="card-title">কবুতরের খামার</div>
-        <div class="card-sub">জোড়া ও খরচের হিসাব</div>
+      <div class="card fish-bg" onclick="openFarm('fish', 'মাছের খামার')">
+        <div class="anim-swim">🐟</div>
+        <h3>মাছের খামার</h3>
+        <p>পোনা, খাবার ও পুকুর ব্যবস্থাপনা</p>
+      </div>
+      <div class="card pigeon-bg" onclick="openFarm('pigeon', 'কবুতরের খামার')">
+        <div class="anim-fly">🕊️</div>
+        <h3>কবুতরের খামার</h3>
+        <p>জোড়া, বাচ্চা ও খাবারের হিসাব</p>
       </div>
     </div>
 
-    <div class="section-title">💾 ডাটা ব্যাকআপ ও রিস্টোর</div>
-    <div style="background:white; padding:14px; border-radius:12px; border:1px solid #e2e8f0;">
-      <p style="font-size:13px; color:#64748b; margin-bottom:10px;">আপনার সব সোলার ও খামারের হিসাব নিরাপদ রাখতে ব্যাকআপ সেভ করে রাখুন।</p>
-      <div class="backup-bar">
-        <button class="btn" onclick="downloadBackup()">⬇️ ব্যাকআপ ডাউনলোড</button>
-        <button class="btn btn-outline" onclick="document.getElementById('restoreFile').click()">⬆️ রিস্টোর করুন</button>
-        <input type="file" id="restoreFile" style="display:none" accept=".json" onchange="restoreBackup(event)">
+    <div class="backup-bar">
+      <div>
+        <strong style="font-size:14px;">💾 ডাটা ব্যাকআপ ও রিস্টোর</strong>
+        <p style="font-size:12px;color:#64748b;">সব হিসাব ফোনে নিরাপদ রাখুন</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-success" onclick="exportBackup()">⬇️ ব্যাকআপ</button>
+        <button class="btn" onclick="document.getElementById('restoreFile').click()">⬆️ রিস্টোর</button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="importBackup(event)">
       </div>
     </div>
   </div>
 
-  <div id="farmSection" class="farm-box">
-    <button class="btn btn-outline" style="width:auto; margin-bottom:12px;" onclick="showHome()">← হোমে ফিরে যান</button>
-    <h3 id="farmTitle" style="margin-bottom:12px;">খামারের হিসাব</h3>
-    <input type="text" id="farmDesc" placeholder="বিবরণ লিখুন (যেমন: হাঁসের খাবার ২ বস্তা)">
-    <input type="number" id="farmAmount" placeholder="টাকার পরিমাণ (৳)">
-    <select id="farmType">
-      <option value="খরচ">খরচ (-)</option>
-      <option value="আয়">আয় (+)</option>
-    </select>
-    <button class="btn" onclick="addFarmEntry()">হিসাব সেভ করুন</button>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
-      <h4>সংরক্ষিত হিস্ট্রি</h4>
-      <button class="btn btn-danger" style="width:auto; padding:6px 10px; font-size:12px;" onclick="deleteSelectedFarm()">🗑️ মার্ক ডিলিট</button>
+  <div class="panel" id="farmPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 id="farmTitle" style="font-size:18px;color:#0f172a;">খামারের হিসাব</h2>
+      <button class="btn" style="background:#64748b;" onclick="showHome()">← ফিরে যান</button>
     </div>
-    <div id="farmList"></div>
+    <div class="form-group">
+      <label>বিবরণ (যেমন: খাবার ক্রয়, ভ্যাকসিন, বিক্রি)</label>
+      <input type="text" id="farmDesc" placeholder="বিবরণ লিখুন...">
+    </div>
+    <div class="form-group">
+      <label>টাকার পরিমাণ (৳)</label>
+      <input type="number" id="farmAmount" placeholder="0">
+    </div>
+    <button class="btn" onclick="saveFarmEntry()">✅ হিসাব সেভ করুন</button>
+
+    <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;">
+      <strong>📜 সংরক্ষিত হিস্ট্রি</strong>
+      <button class="btn btn-danger" style="padding:6px 10px;font-size:12px;" onclick="deleteSelectedFarm()">☑️ মার্ক করা ডিলিট</button>
+    </div>
+    <div id="farmHistoryList"></div>
   </div>
 </div>
 
 <script>
-  let currentFarm = 'duck';
-  const farmNames = {
-    duck: '🦆 হাঁসের খামার হিসাব',
-    cattle: '🐄 গরুর খামার হিসাব',
-    chicken: '🐔 মুরগির খামার হিসাব',
-    fish: '🐟 মাছের খামার হিসাব',
-    pigeon: '🕊️ কবুতরের খামার হিসাব'
-  };
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  function updateNet() {
+    const b = document.getElementById('netStatus');
+    b.textContent = navigator.onLine ? 'অনলাইন + অফলাইন' : 'অফলাইন মোড';
+    b.style.background = navigator.onLine ? '#10b981' : '#f59e0b';
+  }
+  window.addEventListener('online', updateNet);
+  window.addEventListener('offline', updateNet);
+  updateNet();
 
+  let currentFarm = '';
   function toggleMenu() {
     document.getElementById('sidebar').classList.toggle('open');
-    const ov = document.getElementById('overlay');
-    ov.style.display = ov.style.display === 'block' ? 'none' : 'block';
+    document.getElementById('overlay').classList.toggle('show');
   }
-
   function showHome() {
     document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('overlay').style.display = 'none';
+    document.getElementById('overlay').classList.remove('show');
+    document.getElementById('farmPanel').classList.remove('active');
     document.getElementById('homeView').style.display = 'block';
-    document.getElementById('farmSection').classList.remove('active');
   }
-
-  function openFarm(type) {
-    currentFarm = type;
+  function openFarm(key, title) {
+    currentFarm = key;
     document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('overlay').style.display = 'none';
+    document.getElementById('overlay').classList.remove('show');
     document.getElementById('homeView').style.display = 'none';
-    document.getElementById('farmSection').classList.add('active');
-    document.getElementById('farmTitle').innerText = farmNames[type];
-    renderFarmList();
+    document.getElementById('farmPanel').classList.add('active');
+    document.getElementById('farmTitle').textContent = title;
+    renderFarmHistory();
   }
-
-  function addFarmEntry() {
+  function saveFarmEntry() {
     const desc = document.getElementById('farmDesc').value.trim();
-    const amt = document.getElementById('farmAmount').value.trim();
-    const type = document.getElementById('farmType').value;
-    if (!desc || !amt) return alert('বিবরণ ও টাকার পরিমাণ লিখুন');
-    const key = 'farm_data_' + currentFarm;
-    const list = JSON.parse(localStorage.getItem(key) || '[]');
-    list.unshift({ id: Date.now(), desc, amt, type, date: new Date().toLocaleString('bn-BD') });
-    localStorage.setItem(key, JSON.stringify(list));
+    const amt = parseFloat(document.getElementById('farmAmount').value) || 0;
+    if (!desc) return alert('বিবরণ লিখুন');
+    const data = JSON.parse(localStorage.getItem('farm_' + currentFarm) || '[]');
+    data.unshift({ id: Date.now(), desc, amt, date: new Date().toLocaleString('bn-BD') });
+    localStorage.setItem('farm_' + currentFarm, JSON.stringify(data));
     document.getElementById('farmDesc').value = '';
     document.getElementById('farmAmount').value = '';
-    renderFarmList();
+    renderFarmHistory();
   }
-
-  function renderFarmList() {
-    const key = 'farm_data_' + currentFarm;
-    const list = JSON.parse(localStorage.getItem(key) || '[]');
-    const container = document.getElementById('farmList');
-    if (list.length === 0) {
-      container.innerHTML = '<p style="font-size:13px; color:#64748b; margin-top:8px;">কোনো হিসাব পাওয়া যায়নি।</p>';
-      return;
-    }
-    container.innerHTML = list.map(item => `
+  function renderFarmHistory() {
+    const list = document.getElementById('farmHistoryList');
+    const data = JSON.parse(localStorage.getItem('farm_' + currentFarm) || '[]');
+    if (!data.length) { list.innerHTML = '<p style="color:#64748b;font-size:13px;margin-top:10px;">কোনো হিসাব নেই।</p>'; return; }
+    list.innerHTML = data.map(item => `
       <div class="hist-item">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" class="farm-chk" value="${item.id}" style="width:18px; height:18px; margin:0;">
+        <div class="hist-left">
+          <input type="checkbox" class="farm-chk" value="${item.id}">
           <div>
-            <div style="font-weight:bold; font-size:14px;">${item.desc} (${item.type})</div>
-            <div style="font-size:11px; color:#64748b;">${item.date} • ৳${item.amt}</div>
+            <strong>${item.desc}</strong> — <span style="color:#0284c7;font-weight:bold;">৳${item.amt}</span>
+            <div style="font-size:11px;color:#64748b;">${item.date}</div>
           </div>
         </div>
-        <button onclick="deleteSingleFarm(${item.id})" style="background:none; border:none; font-size:16px; cursor:pointer;">🗑️</button>
+        <button class="btn btn-danger" style="padding:5px 8px;font-size:12px;" onclick="deleteSingleFarm(${item.id})">🗑️</button>
       </div>
     `).join('');
   }
-
   function deleteSingleFarm(id) {
-    const key = 'farm_data_' + currentFarm;
-    let list = JSON.parse(localStorage.getItem(key) || '[]');
-    list = list.filter(i => i.id !== id);
-    localStorage.setItem(key, JSON.stringify(list));
-    renderFarmList();
+    let data = JSON.parse(localStorage.getItem('farm_' + currentFarm) || '[]');
+    data = data.filter(i => i.id !== id);
+    localStorage.setItem('farm_' + currentFarm, JSON.stringify(data));
+    renderFarmHistory();
   }
-
   function deleteSelectedFarm() {
-    const chks = Array.from(document.querySelectorAll('.farm-chk:checked')).map(c => Number(c.value));
-    if (chks.length === 0) return alert('ডিলিট করার জন্য টিক মার্ক দিন');
-    const key = 'farm_data_' + currentFarm;
-    let list = JSON.parse(localStorage.getItem(key) || '[]');
-    list = list.filter(i => !chks.includes(i.id));
-    localStorage.setItem(key, JSON.stringify(list));
-    renderFarmList();
+    const ids = Array.from(document.querySelectorAll('.farm-chk:checked')).map(c => Number(c.value));
+    if (!ids.length) return alert('ডিলিট করার জন্য টিক দিন');
+    let data = JSON.parse(localStorage.getItem('farm_' + currentFarm) || '[]');
+    data = data.filter(i => !ids.includes(i.id));
+    localStorage.setItem('farm_' + currentFarm, JSON.stringify(data));
+    renderFarmHistory();
   }
-
-  function downloadBackup() {
-    const data = {};
+  function exportBackup() {
+    const allData = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      data[k] = localStorage.getItem(k);
+      allData[k] = localStorage.getItem(k);
     }
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(allData)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'smart-life-backup.json';
     a.click();
   }
-
-  function restoreBackup(e) {
+  function importBackup(e) {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(evt) {
+    reader.onload = ev => {
       try {
-        const data = JSON.parse(evt.target.result);
-        Object.keys(data).forEach(k => localStorage.setItem(k, data[k]));
+        const obj = JSON.parse(ev.target.result);
+        Object.keys(obj).forEach(k => localStorage.setItem(k, obj[k]));
         alert('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
         location.reload();
-      } catch (err) {
-        alert('সঠিক ব্যাকআপ ফাইল সিলেক্ট করুন।');
-      }
+      } catch { alert('সঠিক ব্যাকআপ ফাইল নয়'); }
     };
     reader.readAsText(file);
   }
