@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>কৃষি ও ফসল ব্যবস্থাপনা - Smart Life</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; padding-bottom: 60px; }
+  header { background: linear-gradient(135deg, #14532d, #166534); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #22c55e44; }
+  .back-btn { background: rgba(255,255,255,0.15); color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+  .container { padding: 16px; max-width: 680px; margin: auto; }
+  
+  /* Live Animated Banner */
+  .hero { background: linear-gradient(135deg, #15803d, #4d7c0f); border-radius: 16px; padding: 18px; position: relative; overflow: hidden; margin-bottom: 16px; border: 1px solid #84cc1655; }
+  @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .hero-anim { position: absolute; right: 16px; bottom: 10px; font-size: 46px; animation: sway 3s ease-in-out infinite; opacity: 0.9; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
+  .tab { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 9px 14px; border-radius: 10px; cursor: pointer; white-space: nowrap; font-weight: 600; font-size: 13px; }
+  .tab.active { background: #16a34a; color: #fff; border-color: #22c55e; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Crop Categories & Grid */
+  .cat-title { font-size: 15px; font-weight: 700; color: #4ade80; margin: 14px 0 8px; border-left: 3px solid #22c55e; padding-left: 8px; }
+  .crop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .crop-chip { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.2s; }
+  .crop-chip:active, .crop-chip.selected { background: #14532d; border-color: #22c55e; }
+  .crop-chip .icon { font-size: 22px; display: block; margin-bottom: 4px; }
+  .crop-chip .name { font-size: 12px; font-weight: 600; color: #f1f5f9; }
+
+  /* Detail Box */
+  .detail-box { background: #1e293b; border: 1px solid #22c55e; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  input, select, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; margin-bottom: 10px; font-size: 14px; }
+  .btn { padding: 10px 14px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; font-size: 14px; }
+  .btn-green { background: #16a34a; color: #fff; width: 100%; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .res-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  .res-item { background: #0f172a; padding: 10px; border-radius: 10px; border: 1px solid #334155; text-align: center; }
+  .hist-item { background: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-btn">← হোম</a>
+  <div style="font-weight:700; font-size:17px;">🌾 কৃষি ও ফসল হাব</div>
+  <div style="width:45px;"></div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <div class="hero-anim">🌾🚜</div>
+    <h2 style="font-size:19px; margin-bottom:4px;">বাংলাদেশের সব ফসল ও জমি ব্যবস্থাপনা</h2>
+    <p style="font-size:12px; opacity:0.9; max-width:78%;">ফসলের নাম সিলেক্ট করুন, জমির মাপ অনুযায়ী বীজ-সার হিসাব করুন এবং খরচ-লাভের খাতা সংরক্ষণ করুন।</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('crops', this)">🌱 সব ফসলের তালিকা</button>
+    <button class="tab" onclick="switchTab('calc', this)">🧮 জমি ও সার ক্যালকুলেটর</button>
+    <button class="tab" onclick="switchTab('ledger', this)">💸 খরচ ও লাভের খাতা</button>
+  </div>
+
+  <!-- Tab 1: All Crops of Bangladesh -->
+  <div id="crops" class="panel active">
+    <div class="detail-box" id="cropDetailBox">
+      <h3 id="selCropTitle" style="color:#4ade80; margin-bottom:6px;">🌾 বোরো ও আমন ধান (নির্বাচিত)</h3>
+      <p id="selCropDesc" style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+        বাংলাদেশের প্রধান খাদ্যশস্য। নিচের তালিকা থেকে যেকোনো ফসলে চাপ দিন—পরে আপনি সরকারি কৃষি তথ্য দিলে এখানে প্রতিটি ফসলের পূর্ণাঙ্গ চাষ পদ্ধতি, রোগবালাই ও ফলনের বিবরণ যুক্ত করা হবে।
+      </p>
+      <button class="btn btn-green" style="margin-top:10px; padding:8px;" onclick="goToCalcWithCrop()">🧮 এই ফসলের বীজ ও সার হিসাব করুন →</button>
+    </div>
+
+    <input type="text" id="cropSearch" placeholder="🔍 ফসলের নাম খুঁজুন (যেমন: ধান, আলু, আম, সরিষা)..." onkeyup="filterCrops()">
+
+    <div id="allCropsContainer"></div>
+  </div>
+
+  <!-- Tab 2: Land & Fertilizer Calculator -->
+  <div id="calc" class="panel">
+    <div class="box">
+      <h3 style="margin-bottom:10px; color:#4ade80;">🧮 জমির মাপ অনুযায়ী বীজ ও সার হিসাব</h3>
+      <label style="font-size:12px; color:#94a3b8;">ফসল নির্বাচন করুন:</label>
+      <select id="calcCropSelect"></select>
+
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;">
+          <label style="font-size:12px; color:#94a3b8;">জমির পরিমাণ:</label>
+          <input type="number" id="landSize" value="14" step="0.5">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:12px; color:#94a3b8;">একক (Unit):</label>
+          <select id="landUnit">
+            <option value="decimal">শতাংশ (Decimal)</option>
+            <option value="bigha">বিঘা (৩৩ শতাংশ)</option>
+            <option value="katha">কাঠা (১.৬৫ শতাংশ)</option>
+            <option value="acre">একর (১০০ শতাংশ)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-green" onclick="calculateAgri()">হিসাব বের করুন</button>
+
+      <div class="res-grid" id="calcResult" style="display:none;">
+        <div class="res-item"><div style="font-size:11px; color:#94a3b8;">প্রয়োজনীয় বীজ</div><div id="resSeed" style="font-size:16px; font-weight:700; color:#4ade80;">-</div></div>
+        <div class="res-item"><div style="font-size:11px; color:#94a3b8;">ইউরিয়া সার</div><div id="resUrea" style="font-size:16px; font-weight:700; color:#38bdf8;">-</div></div>
+        <div class="res-item"><div style="font-size:11px; color:#94a3b8;">টিএসপি (TSP)</div><div id="resTsp" style="font-size:16px; font-weight:700; color:#fbbf24;">-</div></div>
+        <div class="res-item"><div style="font-size:11px; color:#94a3b8;">এমওপি (MOP)</div><div id="resMop" style="font-size:16px; font-weight:700; color:#f472b6;">-</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Expense & Profit Ledger -->
+  <div id="ledger" class="panel">
+    <div class="box">
+      <h3 style="margin-bottom:10px; color:#4ade80;">💸 চাষাবাদের খরচ ও ফসল বিক্রির খাতা</h3>
+      <input type="text" id="agCropName" placeholder="ফসল ও জমির নাম (যেমন: ১৪ শতাংশ বোরো ধান)">
+      <input type="text" id="agDesc" placeholder="কাজের বিবরণ (যেমন: হালচাষ / ইউরিয়া সার / ধান বিক্রি)">
+      <div style="display:flex; gap:10px;">
+        <select id="agType" style="flex:1;">
+          <option value="খরচ">💸 খরচ (-)</option>
+          <option value="আয়">💰 ফসল বিক্রি (+)</option>
+        </select>
+        <input type="number" id="agAmount" placeholder="টাকা" style="flex:1;">
+      </div>
+      <button class="btn btn-green" onclick="addAgriHistory()">+ হিসাব সেভ করুন</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+        <input type="checkbox" id="selAllAg" style="width:auto; margin:0;" onchange="toggleAllAg(this)"> সব মার্ক করুন
+      </label>
+      <button class="btn btn-danger" style="padding:6px 12px; font-size:12px;" onclick="delSelectedAg()">🗑️ মার্ক করা ডিলিট</button>
+    </div>
+
+    <div id="agHistList"></div>
+  </div>
+</div>
+
+<script>
+  const cropCategories = [
+    {
+      title: "১. দানাশস্য (Cereals)",
+      items: [
+        { name: "বোরো ধান", icon: "🌾", seed: 0.15, urea: 1.1, tsp: 0.5, mop: 0.4 },
+        { name: "আমন ধান", icon: "🌾", seed: 0.14, urea: 0.8, tsp: 0.4, mop: 0.3 },
+        { name: "আউশ ধান", icon: "🌾", seed: 0.16, urea: 0.7, tsp: 0.35, mop: 0.25 },
+        { name: "ভুট্টা", icon: "🌽", seed: 0.08, urea: 1.5, tsp: 0.8, mop: 0.6 },
+        { name: "গম", icon: "🌿", seed: 0.50, urea: 0.9, tsp: 0.6, mop: 0.4 },
+        { name: "যব / কাউন", icon: "🌱", seed: 0.40, urea: 0.6, tsp: 0.4, mop: 0.3 }
+      ]
+    },
+    {
+      title: "২. তেলবীজ ও ডাল জাতীয় ফসল (Oilseeds & Pulses)",
+      items: [
+        { name: "সরিষা", icon: "🌼", seed: 0.03, urea: 0.8, tsp: 0.6, mop: 0.35 },
+        { name: "তিল ও তিসি", icon: "🌻", seed: 0.03, urea: 0.5, tsp: 0.4, mop: 0.2 },
+        { name: "সূর্যমুখী", icon: "🌻", seed: 0.04, urea: 0.7, tsp: 0.5, mop: 0.4 },
+        { name: "চিনাবাদাম", icon: "🥜", seed: 0.40, urea: 0.2, tsp: 0.6, mop: 0.4 },
+        { name: "মসুর ডাল", icon: "🫘", seed: 0.15, urea: 0.18, tsp: 0.4, mop: 0.2 },
+        { name: "মুগ ও খেসারি ডাল", icon: "🫘", seed: 0.12, urea: 0.15, tsp: 0.35, mop: 0.2 }
+      ]
+    },
+    {
+      title: "৩. শাকসবজি ও কন্দ জাতীয় ফসল (Vegetables & Tubers)",
+      items: [
+        { name: "গোল আলু", icon: "🥔", seed: 6.0, urea: 1.3, tsp: 0.9, mop: 1.1 },
+        { name: "মিষ্টি আলু", icon: "🍠", seed: 2.0, urea: 0.7, tsp: 0.5, mop: 0.6 },
+        { name: "বেগুন", icon: "🍆", seed: 0.002, urea: 1.2, tsp: 0.8, mop: 0.7 },
+        { name: "টমেটো", icon: "🍅", seed: 0.001, urea: 1.4, tsp: 1.0, mop: 0.8 },
+        { name: "ফুলকপি ও বাঁধাকপি", icon: "🥦", seed: 0.002, urea: 1.3, tsp: 0.8, mop: 0.7 },
+        { name: "লাউ ও মিষ্টি কুমড়া", icon: "🎃", seed: 0.015, urea: 0.8, tsp: 0.6, mop: 0.5 },
+        { name: "শসা ও করলা", icon: "🥒", seed: 0.015, urea: 0.7, tsp: 0.5, mop: 0.4 },
+        { name: "পটল ও ঝিঙা", icon: "🥬", seed: 0.02, urea: 0.8, tsp: 0.5, mop: 0.4 },
+        { name: "ঢেঁড়স ও শিম", icon: "🫛", seed: 0.04, urea: 0.6, tsp: 0.5, mop: 0.4 },
+        { name: "মুলা ও গাজর", icon: "🥕", seed: 0.03, urea: 0.7, tsp: 0.5, mop: 0.5 },
+        { name: "লালশাক ও পালংশাক", icon: "🥬", seed: 0.05, urea: 0.5, tsp: 0.3, mop: 0.2 },
+        { name: "কচু ও ওলকচু", icon: "🌿", seed: 3.0, urea: 0.9, tsp: 0.6, mop: 0.6 }
+      ]
+    },
+    {
+      title: "৪. মসলা জাতীয় ফসল (Spices)",
+      items: [
+        { name: "পেঁয়াজ", icon: "🧅", seed: 0.03, urea: 0.9, tsp: 0.8, mop: 0.6 },
+        { name: "রসুন", icon: "🧄", seed: 1.8, urea: 0.8, tsp: 0.7, mop: 0.6 },
+        { name: "মরিচ (কাঁচা/শুকনা)", icon: "🌶️", seed: 0.004, urea: 1.0, tsp: 0.7, mop: 0.6 },
+        { name: "আদা ও হলুদ", icon: "🫚", seed: 4.5, urea: 1.1, tsp: 0.8, mop: 0.9 },
+        { name: "ধনিয়া ও কালোজিরা", icon: "🌿", seed: 0.06, urea: 0.5, tsp: 0.4, mop: 0.3 }
+      ]
+    },
+    {
+      title: "৫. অর্থকরী ফসল (Cash Crops)",
+      items: [
+        { name: "পাট (সোনালী আঁশ)", icon: "🌿", seed: 0.03, urea: 0.7, tsp: 0.3, mop: 0.25 },
+        { name: "আখ (ইক্ষু)", icon: "🎋", seed: 15.0, urea: 1.6, tsp: 1.0, mop: 1.2 },
+        { name: "চা ও পান", icon: "🍃", seed: 1.0, urea: 1.0, tsp: 0.6, mop: 0.6 },
+        { name: "তুলা", icon: "☁️", seed: 0.05, urea: 0.8, tsp: 0.6, mop: 0.5 }
+      ]
+    },
+    {
+      title: "৬. দেশীয় ফলমূল (Fruits)",
+      items: [
+        { name: "আম ও লিচু", icon: "🥭", seed: 0.2, urea: 1.0, tsp: 0.8, mop: 0.8 },
+        { name: "কলা", icon: "🍌", seed: 1.0, urea: 1.5, tsp: 0.9, mop: 1.4 },
+        { name: "পেঁপে", icon: "🍈", seed: 0.002, urea: 1.2, tsp: 0.8, mop: 1.0 },
+        { name: "তরমুজ ও বাঙ্গি", icon: "🍉", seed: 0.01, urea: 0.9, tsp: 0.7, mop: 0.7 },
+        { name: "আনারস ও পেয়ারা", icon: "🍍", seed: 1.0, urea: 1.0, tsp: 0.7, mop: 0.8 },
+        { name: "কাঁঠাল ও নারিকেল", icon: "🥥", seed: 0.2, urea: 0.8, tsp: 0.6, mop: 0.8 }
+      ]
+    }
+  ];
+
+  let selectedCropObj = cropCategories[0].items[0];
+
+  function renderCrops(filter = '') {
+    const container = document.getElementById('allCropsContainer');
+    const select = document.getElementById('calcCropSelect');
+    let html = '';
+    let optHtml = '';
+
+    cropCategories.forEach(cat => {
+      const matched = cat.items.filter(c => c.name.includes(filter));
+      if (matched.length) {
+        html += `<div class="cat-title">${cat.title}</div><div class="crop-grid">`;
+        matched.forEach(c => {
+          const isSel = selectedCropObj.name === c.name ? 'selected' : '';
+          html += `<div class="crop-chip ${isSel}" onclick="selectCrop('${c.name}')">
+            <span class="icon">${c.icon}</span>
+            <span class="name">${c.name}</span>
+          </div>`;
+        });
+        html += `</div>`;
+      }
+      cat.items.forEach(c => {
+        optHtml += `<option value="${c.name}">${c.icon} ${c.name}</option>`;
+      });
+    });
+
+    container.innerHTML = html;
+    if (!select.innerHTML) select.innerHTML = optHtml;
+  }
+
+  function filterCrops() {
+    renderCrops(document.getElementById('cropSearch').value.trim());
+  }
+
+  function selectCrop(name) {
+    cropCategories.forEach(cat => {
+      const found = cat.items.find(c => c.name === name);
+      if (found) selectedCropObj = found;
+    });
+    document.getElementById('selCropTitle').innerText = `${selectedCropObj.icon} ${selectedCropObj.name} (নির্বাচিত)`;
+    document.getElementById('selCropDesc').innerText = `প্রতি শতাংশ জমিতে আনুমানিক বীজ লাগে ${selectedCropObj.seed} কেজি এবং ইউরিয়া ${selectedCropObj.urea} কেজি। সরকারি কৃষি তথ্য যুক্ত করলে এখানে বিস্তারিত চাষ পদ্ধতি ও রোগবালাই গাইড দেখা যাবে।`;
+    document.getElementById('calcCropSelect').value = selectedCropObj.name;
+    renderCrops(document.getElementById('cropSearch').value.trim());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToCalcWithCrop() {
+    document.querySelectorAll('.tab')[1].click();
+    calculateAgri();
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(id).classList.add('active');
+  }
+
+  function calculateAgri() {
+    const name = document.getElementById('calcCropSelect').value;
+    let crop = selectedCropObj;
+    cropCategories.forEach(cat => {
+      const f = cat.items.find(c => c.name === name);
+      if (f) crop = f;
+    });
+
+    let size = parseFloat(document.getElementById('landSize').value) || 0;
+    const unit = document.getElementById('landUnit').value;
+    if (unit === 'bigha') size *= 33;
+    if (unit === 'katha') size *= 1.65;
+    if (unit === 'acre') size *= 100;
+
+    document.getElementById('resSeed').innerText = (crop.seed * size).toFixed(2) + ' কেজি';
+    document.getElementById('resUrea').innerText = (crop.urea * size).toFixed(2) + ' কেজি';
+    document.getElementById('resTsp').innerText = (crop.tsp * size).toFixed(2) + ' কেজি';
+    document.getElementById('resMop').innerText = (crop.mop * size).toFixed(2) + ' কেজি';
+    document.getElementById('calcResult').style.display = 'grid';
+  }
+
+  function getAgHist() {
+    return JSON.parse(localStorage.getItem('smartlife_krishi_hist') || '[]');
+  }
+  function saveAgHist(arr) {
+    localStorage.setItem('smartlife_krishi_hist', JSON.stringify(arr));
+  }
+
+  function addAgriHistory() {
+    const crop = document.getElementById('agCropName').value.trim() || 'সাধারণ ফসল';
+    const desc = document.getElementById('agDesc').value.trim();
+    const type = document.getElementById('agType').value;
+    const amount = parseFloat(document.getElementById('agAmount').value);
+    if (!desc || isNaN(amount)) return alert('কাজের বিবরণ ও টাকা লিখুন!');
+
+    const arr = getAgHist();
+    arr.unshift({ id: Date.now(), crop, desc, type, amount, time: new Date().toLocaleString('bn-BD') });
+    saveAgHist(arr);
+    document.getElementById('agDesc').value = '';
+    document.getElementById('agAmount').value = '';
+    renderAgHist();
+  }
+
+  function renderAgHist() {
+    const arr = getAgHist();
+    const el = document.getElementById('agHistList');
+    document.getElementById('selAllAg').checked = false;
+    if (!arr.length) {
+      el.innerHTML = '<p style="text-align:center; color:#64748b; padding:16px;">কোনো হিসাব সেভ করা নেই।</p>';
+      return;
+    }
+    el.innerHTML = arr.map(item => `
+      <div class="hist-item">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <input type="checkbox" class="ag-chk" value="${item.id}" style="width:17px; height:17px; margin:0;">
+          <div>
+            <div style="font-weight:600; font-size:14px;">${item.crop} — ${item.desc}</div>
+            <div style="font-size:12px; color:#94a3b8;">${item.time} • <span style="color:${item.type==='আয়'?'#4ade80':'#f87171'}">${item.type}: ${item.amount} ৳</span></div>
+          </div>
+        </div>
+        <button class="btn btn-danger" style="padding:5px 9px;" onclick="delSingleAg(${item.id})">🗑️</button>
+      </div>
+    `).join('');
+  }
+
+  function delSingleAg(id) {
+    saveAgHist(getAgHist().filter(x => x.id !== id));
+    renderAgHist();
+  }
+  function toggleAllAg(cb) {
+    document.querySelectorAll('.ag-chk').forEach(c => c.checked = cb.checked);
+  }
+  function delSelectedAg() {
+    const ids = Array.from(document.querySelectorAll('.ag-chk:checked')).map(c => Number(c.value));
+    if (!ids.length) return alert('অন্তত একটি হিসাব মার্ক করুন!');
+    saveAgHist(getAgHist().filter(x => !ids.includes(x.id)));
+    renderAgHist();
+  }
+
+  renderCrops();
+  renderAgHist();
+</script>
+</body>
+</html>
