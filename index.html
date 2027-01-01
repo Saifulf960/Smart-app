@@ -3,41 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Life - স্মার্ট প্রজেক্ট ও খামার হাব</title>
+<title>Smart Life - সোলার ও খামার ব্যবস্থাপনা</title>
 <style>
   :root {
     --bg: #f1f5f9;
-    --card: #ffffff;
+    --card-bg: #ffffff;
     --text: #0f172a;
     --subtext: #475569;
     --border: #e2e8f0;
-    --primary: #0284c7;
-    --accent: #10b981;
-    --sidebar-bg: #ffffff;
-    --input-bg: #f8fafc;
+    --primary: #0ea5e9;
+    --sidebar-bg: #0f172a;
+    --sidebar-item: #1e293b;
   }
   body.dark-mode {
     --bg: #0b1120;
-    --card: #1e293b;
+    --card-bg: #1e293b;
     --text: #f8fafc;
     --subtext: #94a3b8;
     --border: #334155;
-    --primary: #38bdf8;
-    --accent: #34d399;
-    --sidebar-bg: #0f172a;
-    --input-bg: #0f172a;
+    --sidebar-bg: #020617;
+    --sidebar-item: #0f172a;
   }
   body.large-font {
     font-size: 18px;
   }
-  body.no-anim * {
-    animation: none !important;
-    transition: none !important;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body { background: var(--bg); color: var(--text); transition: background 0.3s, color 0.3s; padding-bottom: 40px; }
 
-  /* Top Navbar */
+  /* Top Bar */
   .topbar {
     background: linear-gradient(135deg, #0284c7, #0369a1);
     color: #fff;
@@ -59,583 +52,656 @@
     border-radius: 8px;
     cursor: pointer;
   }
-  .brand-title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .settings-quick-btn {
-    background: rgba(255,255,255,0.2);
-    border: none;
-    color: #fff;
-    font-size: 18px;
-    padding: 7px 11px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
+  .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
 
   /* Sidebar */
   .overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 200;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 199;
+    display: none; backdrop-filter: blur(2px);
   }
   .overlay.active { display: block; }
   .sidebar {
-    position: fixed;
-    top: 0;
-    left: -290px;
-    width: 280px;
-    height: 100%;
-    background: var(--sidebar-bg);
-    color: var(--text);
-    z-index: 250;
-    transition: left 0.3s ease;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 4px 0 20px rgba(0,0,0,0.25);
+    position: fixed; top: 0; left: -290px; width: 280px; height: 100%;
+    background: var(--sidebar-bg); color: #fff; z-index: 200;
+    transition: left 0.3s ease; padding: 20px 14px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .sidebar.active { left: 0; }
   .sidebar-header {
-    background: linear-gradient(135deg, #0284c7, #0f172a);
-    color: #fff;
-    padding: 20px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    font-size: 20px; font-weight: 800; color: #38bdf8;
+    padding-bottom: 12px; border-bottom: 1px solid #334155; margin-bottom: 6px;
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .sidebar-menu {
-    list-style: none;
-    padding: 12px;
-    overflow-y: auto;
-    flex: 1;
+  .close-btn { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--sidebar-item); color: #f8fafc;
+    text-decoration: none; padding: 12px 14px; border-radius: 12px;
+    font-size: 15px; font-weight: 600; border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer; transition: transform 0.15s, background 0.2s;
   }
-  .sidebar-menu li { margin-bottom: 6px; }
-  .sidebar-menu a, .sidebar-menu button {
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    border: none;
-    color: var(--text);
-    padding: 11px 14px;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    cursor: pointer;
+  .nav-item:active { transform: scale(0.98); }
+  .nav-divider { height: 1px; background: #334155; margin: 6px 0; }
+  .nav-item.invite-btn { background: linear-gradient(135deg, #059669, #10b981); border: none; }
+  .nav-item.settings-btn { background: linear-gradient(135deg, #4f46e5, #6366f1); border: none; }
+
+  /* Container & Grid */
+  .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+
+  /* 3D Live Animated Cards */
+  .card {
+    background: var(--card-bg); border-radius: 18px; overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08); border: 1px solid var(--border);
+    text-decoration: none; color: inherit; display: flex; flex-direction: column;
+    transition: transform 0.2s; cursor: pointer;
   }
-  .sidebar-menu a:hover, .sidebar-menu button:hover {
-    background: rgba(2,132,199,0.12);
-    color: var(--primary);
+  .card:active { transform: scale(0.98); }
+  .scene {
+    height: 115px; position: relative; overflow: hidden;
+    perspective: 600px; display: flex; align-items: center; justify-content: center;
   }
-  .sidebar-divider {
-    height: 1px;
-    background: var(--border);
-    margin: 10px 0;
+  .live-badge {
+    position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.55);
+    color: #4ade80; font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 20px; z-index: 5; backdrop-filter: blur(4px);
+  }
+  body.no-anim .anim-el { animation: none !important; }
+
+  /* Solar 3D Scene */
+  .scene-solar { background: linear-gradient(180deg, #0284c7 0%, #38bdf8 65%, #fde047 100%); }
+  .sun-3d {
+    position: absolute; top: 12px; left: 16px; width: 32px; height: 32px;
+    background: radial-gradient(circle, #fef08a, #f59e0b); border-radius: 50%;
+    box-shadow: 0 0 20px #facc15; animation: pulseSun 3s infinite alternate;
+  }
+  .panel-3d {
+    width: 85px; height: 48px; background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+    border: 2px solid #93c5fd; border-radius: 6px;
+    transform: rotateX(35deg) rotateY(-15deg);
+    box-shadow: 0 10px 15px rgba(0,0,0,0.35);
+    position: relative; overflow: hidden;
+    background-image: linear-gradient(rgba(255,255,255,0.25) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.25) 1px, transparent 1px);
+    background-size: 17px 16px;
+  }
+  .panel-glare {
+    position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.6) 50%, transparent 70%);
+    animation: glareSweep 2.8s infinite linear;
   }
 
-  /* Container */
-  .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+  /* Krishi 3D Scene */
+  .scene-krishi { background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 55%, #16a34a 56%, #15803d 100%); }
+  .tractor-3d {
+    font-size: 36px; position: absolute; bottom: 14px;
+    filter: drop-shadow(0 6px 6px rgba(0,0,0,0.35));
+    animation: moveTractor 5s infinite linear;
+  }
+  .crop-row { position: absolute; bottom: 6px; font-size: 20px; letter-spacing: 6px; }
 
-  /* 3D Animated Cards Grid */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 18px;
+  /* Duck 3D Scene */
+  .scene-duck { background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 52%, #0369a1 100%); }
+  .duck-swim {
+    font-size: 34px; position: absolute; bottom: 18px;
+    filter: drop-shadow(0 6px 5px rgba(0,0,0,0.3));
+    animation: swimAcross 6s infinite alternate ease-in-out;
   }
-  .card-3d {
-    border-radius: 16px;
-    padding: 14px;
-    color: #fff;
-    position: relative;
-    overflow: hidden;
-    text-decoration: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 138px;
-    box-shadow: 0 8px 18px rgba(0,0,0,0.15);
-    transform-style: preserve-3d;
-    transition: transform 0.25s;
-    cursor: pointer;
-    border: none;
-    text-align: left;
+  .wave-3d {
+    position: absolute; bottom: 8px; width: 120%; height: 14px;
+    background: rgba(255,255,255,0.25); border-radius: 50%;
+    animation: waveFloat 2s infinite alternate ease-in-out;
   }
-  .card-3d:active { transform: scale(0.97); }
-  .c-solar { background: linear-gradient(135deg, #f59e0b, #d97706); }
-  .c-krishi { background: linear-gradient(135deg, #10b981, #047857); }
-  .c-duck { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
-  .c-cattle { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
-  .c-poultry { background: linear-gradient(135deg, #f43f5e, #be123c); }
-  .c-fish { background: linear-gradient(135deg, #06b6d4, #0e7490); }
-  .c-pigeon { background: linear-gradient(135deg, #64748b, #334155); grid-column: span 2; min-height: 105px; }
 
-  .anim-stage {
-    font-size: 34px;
-    display: inline-block;
-    animation: float3d 3s ease-in-out infinite;
-    filter: drop-shadow(0 6px 6px rgba(0,0,0,0.25));
+  /* Cattle 3D Scene */
+  .scene-cattle { background: linear-gradient(180deg, #fde68a 0%, #86efac 55%, #16a34a 100%); }
+  .cow-walk {
+    font-size: 38px; position: absolute; bottom: 14px;
+    filter: drop-shadow(0 6px 6px rgba(0,0,0,0.3));
+    animation: gentleBob 2.2s infinite alternate ease-in-out;
   }
-  .sun-spin { animation: spinSlow 10s linear infinite; display: inline-block; }
-  .swim-anim { animation: swim3d 2.8s ease-in-out infinite; display: inline-block; }
-  @keyframes float3d {
-    0%, 100% { transform: translateY(0) rotateY(0deg); }
-    50% { transform: translateY(-6px) rotateY(15deg); }
-  }
-  @keyframes spinSlow { 100% { transform: rotate(360deg); } }
-  @keyframes swim3d {
-    0%, 100% { transform: translateX(0); }
-    50% { transform: translateX(12px); }
-  }
-  .card-title { font-size: 16px; font-weight: 700; margin-top: 8px; }
-  .card-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
 
-  /* Panels */
-  .panel {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 16px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  /* Poultry 3D Scene */
+  .scene-poultry { background: linear-gradient(180deg, #fed7aa 0%, #fdba74 60%, #b45309 100%); }
+  .hen-bob {
+    font-size: 34px; position: absolute; bottom: 14px;
+    filter: drop-shadow(0 6px 6px rgba(0,0,0,0.3));
+    animation: peckMove 1.8s infinite alternate ease-in-out;
   }
-  .panel h3 { font-size: 17px; margin-bottom: 12px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
 
-  /* Settings Switch Rows */
+  /* Fish 3D Scene */
+  .scene-fish { background: linear-gradient(180deg, #06b6d4 0%, #0e7490 55%, #164e63 100%); }
+  .fish-swim {
+    font-size: 34px; position: absolute; top: 42px;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
+    animation: fishGlide 5s infinite alternate ease-in-out;
+  }
+  .bubble {
+    position: absolute; bottom: 10px; font-size: 14px; opacity: 0.8;
+    animation: bubbleRise 3s infinite ease-in;
+  }
+
+  /* Pigeon 3D Scene */
+  .scene-pigeon { background: linear-gradient(180deg, #6366f1 0%, #a5b4fc 70%, #e0e7ff 100%); }
+  .dove-fly {
+    font-size: 36px; position: absolute; top: 32px;
+    filter: drop-shadow(0 8px 8px rgba(0,0,0,0.25));
+    animation: flyFloat 3s infinite alternate ease-in-out;
+  }
+
+  @keyframes pulseSun { from { transform: scale(0.95); } to { transform: scale(1.12); } }
+  @keyframes glareSweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes moveTractor { from { left: -45px; } to { left: 105%; } }
+  @keyframes swimAcross { from { left: 15%; transform: scaleX(-1); } to { left: 65%; transform: scaleX(-1); } }
+  @keyframes waveFloat { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+  @keyframes gentleBob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-6px) rotate(2deg); } }
+  @keyframes peckMove { from { transform: translateX(-10px) rotate(0deg); } to { transform: translateX(10px) rotate(-12deg); } }
+  @keyframes fishGlide { from { left: 12%; transform: scaleX(-1); } to { left: 68%; transform: scaleX(-1); } }
+  @keyframes bubbleRise { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-75px); opacity: 0; } }
+  @keyframes flyFloat { from { transform: translateY(6px) rotate(-5deg); } to { transform: translateY(-10px) rotate(6deg); } }
+
+  .card-body { padding: 12px 14px; }
+  .card-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .card-desc { font-size: 12.5px; color: var(--subtext); line-height: 1.4; }
+
+  /* Modals */
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 300;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal.active { display: flex; }
+  .modal-box {
+    background: var(--card-bg); color: var(--text); width: 100%; max-width: 440px;
+    border-radius: 20px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    border: 1px solid var(--border); max-height: 90vh; overflow-y: auto;
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;
+  }
+  .modal-title { font-size: 18px; font-weight: 800; }
+
+  /* Invite Social Grid */
+  .social-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+  .social-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px; border-radius: 12px; border: none; color: #fff;
+    font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+  }
+  .btn-wa { background: #25D366; }
+  .btn-fb { background: #1877F2; }
+  .btn-msg { background: #0084FF; }
+  .btn-imo { background: #0284c7; }
+  .link-box {
+    display: flex; gap: 6px; margin-top: 10px; background: var(--bg);
+    padding: 8px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .link-input {
+    flex: 1; border: none; background: transparent; color: var(--text);
+    font-size: 13px; outline: none;
+  }
+  .copy-btn {
+    background: #0ea5e9; color: #fff; border: none; padding: 8px 14px;
+    border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px;
+  }
+
+  /* Settings Rows */
   .setting-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
   }
-  .setting-row:last-child { border-bottom: none; }
-  .setting-info h4 { font-size: 15px; font-weight: 600; }
-  .setting-info p { font-size: 12px; color: var(--subtext); margin-top: 2px; }
-
-  /* Toggle Switch */
-  .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
+  .switch { position: relative; display: inline-block; width: 48px; height: 26px; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider {
-    position: absolute; cursor: pointer; inset: 0;
-    background-color: #cbd5e1; transition: .3s; border-radius: 28px;
+    position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1;
+    transition: .3s; border-radius: 34px;
   }
   .slider:before {
-    position: absolute; content: ""; height: 22px; width: 22px;
-    left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%;
+    position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+    background-color: white; transition: .3s; border-radius: 50%;
   }
-  input:checked + .slider { background-color: #0284c7; }
+  input:checked + .slider { background-color: #0ea5e9; }
   input:checked + .slider:before { transform: translateX(22px); }
 
-  /* Language Pill Buttons */
-  .lang-group { display: flex; gap: 8px; }
-  .lang-btn {
-    padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--input-bg); color: var(--text); font-weight: 600; cursor: pointer; font-size: 13px;
+  /* Farm Quick Ledger Section */
+  .ledger-box {
+    margin-top: 18px; background: var(--card-bg); border-radius: 18px;
+    padding: 16px; border: 1px solid var(--border);
   }
-  .lang-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
-
-  /* Form & History */
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-  input, select {
-    width: 100%; padding: 10px 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 14px;
+  .form-row { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  select, input[type="text"], input[type="number"] {
+    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 14px;
   }
-  .btn {
-    padding: 10px 16px; border-radius: 10px; border: none; font-weight: 700;
-    cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  .btn-primary {
+    background: #0284c7; color: #fff; border: none; padding: 11px;
+    border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px;
   }
-  .btn-primary { background: #0284c7; color: #fff; width: 100%; }
-  .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 12px; }
-  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-
   .history-item {
-    border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--input-bg);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px; border-radius: 10px; background: var(--bg);
+    margin-top: 8px; border: 1px solid var(--border); font-size: 13px;
   }
-  .badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(2,132,199,0.15); color: var(--primary); font-weight: 700; }
+  .del-btn {
+    background: #ef4444; color: #fff; border: none; padding: 5px 9px;
+    border-radius: 6px; cursor: pointer; font-size: 12px;
+  }
 </style>
 </head>
 <body>
 
-  <!-- Topbar -->
-  <div class="topbar">
-    <button class="menu-btn" onclick="toggleMenu()">☰</button>
-    <div class="brand-title">⚡ <span data-bn="Smart Life হাব" data-en="Smart Life Hub">Smart Life হাব</span></div>
-    <button class="settings-quick-btn" onclick="openSettingsPanel()" title="Settings">⚙️</button>
+<div class="topbar">
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <div class="brand-title">⚡ Smart life</div>
+  <div style="width:36px;"></div>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span>⚡ Smart Life মেনু</span>
+    <button class="close-btn" onclick="toggleMenu()">✕</button>
   </div>
 
-  <!-- Sidebar Overlay & Drawer -->
-  <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-  <div class="sidebar" id="sidebar">
-    <div class="sidebar-header">
+  <a href="index.html" class="nav-item" data-bn="🏠 হোম ড্যাশবোর্ড" data-en="🏠 Home Dashboard">🏠 হোম ড্যাশবোর্ড</a>
+  <a href="solar.html" class="nav-item" data-bn="☀️ সোলার প্রজেক্ট হাব" data-en="☀️ Solar Project Hub">☀️ সোলার প্রজেক্ট হাব</a>
+  <a href="krishi.html" class="nav-item" data-bn="🌾 কৃষি ও ফসল ব্যবস্থাপনা" data-en="🌾 Agriculture & Crops">🌾 কৃষি ও ফসল ব্যবস্থাপনা</a>
+  <div class="nav-item" onclick="focusLedger('হাঁসের খামার')" data-bn="🦆 হাঁসের খামার" data-en="🦆 Duck Farm">🦆 হাঁসের খামার</div>
+  <div class="nav-item" onclick="focusLedger('গরুর খামার')" data-bn="🐄 গরুর খামার" data-en="🐄 Cattle Farm">🐄 গরুর খামার</div>
+  <div class="nav-item" onclick="focusLedger('মুরগির খামার')" data-bn="🐓 মুরগির খামার" data-en="🐓 Poultry Farm">🐓 মুরগির খামার</div>
+  <div class="nav-item" onclick="focusLedger('মাছের খামার')" data-bn="🐟 মাছের খামার" data-en="🐟 Fish Farm">🐟 মাছের খামার</div>
+  <div class="nav-item" onclick="focusLedger('কবুতরের খামার')" data-bn="🕊️ কবুতরের খামার" data-en="🕊️ Pigeon Farm">🕊️ কবুতরের খামার</div>
+
+  <div class="nav-divider"></div>
+
+  <!-- Separate Invite Friends Menu Button -->
+  <div class="nav-item invite-btn" onclick="openModal('inviteModal')" data-bn="📲 বন্ধুদের ইনভাইট / শেয়ার লিংক" data-en="📲 Invite Friends / Share Link">📲 বন্ধুদের ইনভাইট / শেয়ার লিংক</div>
+
+  <!-- Separate Settings Menu Button -->
+  <div class="nav-item settings-btn" onclick="openModal('settingsModal')" data-bn="⚙️ সেটিংস (Settings)" data-en="⚙️ Settings">⚙️ সেটিংস (Settings)</div>
+</aside>
+
+<div class="container">
+  <div class="grid">
+    <!-- Solar Card -->
+    <a href="solar.html" class="card">
+      <div class="scene scene-solar">
+        <span class="live-badge">● 3D লাইভ</span>
+        <div class="sun-3d anim-el"></div>
+        <div class="panel-3d"><div class="panel-glare anim-el"></div></div>
+      </div>
+      <div class="card-body">
+        <div class="card-title" data-bn="☀️ সোলার প্রজেক্ট হাব" data-en="☀️ Solar Project Hub">☀️ সোলার প্রজেক্ট হাব</div>
+        <div class="card-desc" data-bn="লোড ক্যালকুলেটর, ব্রেকার, নেট মিটারিং ও ১৩টি ইঞ্জিনিয়ারিং টুল" data-en="Load calculator, breakers, net metering & 13 tools">লোড ক্যালকুলেটর, ব্রেকার, নেট মিটারিং ও ১৩টি ইঞ্জিনিয়ারিং টুল</div>
+      </div>
+    </a>
+
+    <!-- Krishi Card -->
+    <a href="krishi.html" class="card">
+      <div class="scene scene-krishi">
+        <span class="live-badge">● 3D লাইভ</span>
+        <div class="tractor-3d anim-el">🚜</div>
+        <div class="crop-row">🌾🌾🌾🌾🌾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title" data-bn="🌾 কৃষি ও ফসল ব্যবস্থাপনা" data-en="🌾 Agriculture & Crops">🌾 কৃষি ও ফসল ব্যবস্থাপনা</div>
+        <div class="card-desc" data-bn="ধান, ভুট্টা, শীত ও গ্রীষ্মকালীন ফসলের সরকারি গাইড ও সার হিসাব" data-en="Rice, maize, seasonal crops guide & fertilizer calc">ধান, ভুট্টা, শীত ও গ্রীষ্মকালীন ফসলের সরকারি গাইড ও সার হিসাব</div>
+      </div>
+    </a>
+
+    <!-- Duck Card -->
+    <div class="card" onclick="focusLedger('হাঁসের খামার')">
+      <div class="scene scene-duck">
+        <span class="live-badge">● 3D লাইভ</span>
+        <div class="duck-swim anim-el">🦆🦢</div>
+        <div class="wave-3d anim-el"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-title" data-bn="🦆 হাঁসের খামার" data-en="🦆 Duck Farm">🦆 হাঁসের খামার</div>
+        <div class="card-desc" data-bn="চিনা হাঁস, রাজহাঁস, ডিম ও খাবারের দৈনিক হিসাব" data-en="Muscovy ducks, geese, egg & feed records">চিনা হাঁস, রাজহাঁস, ডিম ও খাবারের দৈনিক হিসাব</div>
+      </div>
+    </div>
+
+    <!-- Cattle Card -->
+    <div class="card" onclick="focusLedger('গরুর খামার')">
+      <div class="scene scene-cattle">
+        <span class="live-badge">● 3D লাইভ</span>
+        <div class="cow-walk anim-el">🐄🐂</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title" data-bn="🐄 গরুর খামার" data-en="🐄 Cattle Farm">🐄 গরুর খামার</div>
+        <div class="card-desc" data-bn="গরু মোটাতাজাকরণ, দুধ উৎপাদন ও চিকিৎসার খাতা" data-en="Cattle fattening, milk yield & vet records">গরু মোটাতাজাকরণ, দুধ উৎপাদন ও চিকিৎসার খাতা</div>
+      </div>
+    </div>
+
+    <!-- Poultry Card -->
+    <div class="card" onclick="focusLedger('মুরগির খামার')">
+      <div class="scene scene-poultry">
+        <span class="live-badge">● 3D লাইভ</span>
+        <div class="hen-bob anim-el">🐓🐤</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title" data-bn="🐓 মুরগির খামার" data-en="🐓 Poultry Farm">🐓 মুরগির খামার</div>
+        <div class="card-desc" data-bn="দেশি ও সোনালি মুরগির ফিড, ভ্যাকসিন ও বিক্রয় হিসাব" data-en="Poultry feed, vaccine schedule & sales log">দেশি ও সোনালি মুরগির ফিড, ভ্যাকসিন ও বিক্রয় হিসাব</div>
+      </div>
+    </div>
+
+    <!-- Fish Card -->
+    <div class="card" onclick="focusLedger('মাছের খামার')">
+      <div class="scene scene-fish">
+        <span class="live-badge">● 3D লাইভ</span>
+        <div class="fish-swim anim-el">🐟🐠</div>
+        <div class="bubble anim-el" style="left:25%;">🫧</div>
+        <div class="bubble anim-el" style="left:65%; animation-delay:1.2s;">🫧</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title" data-bn="🐟 মাছের খামার" data-en="🐟 Fish Farm">🐟 মাছের খামার</div>
+        <div class="card-desc" data-bn="পুকুর প্রস্তুতি, পোনা মজুদ, খাবার ও মাছ বিক্রির হিসাব" data-en="Pond prep, fingerlings, feed & harvest log">পুকুর প্রস্তুতি, পোনা মজুদ, খাবার ও মাছ বিক্রির হিসাব</div>
+      </div>
+    </div>
+
+    <!-- Pigeon Card -->
+    <div class="card" onclick="focusLedger('কবুতরের খামার')">
+      <div class="scene scene-pigeon">
+        <span class="live-badge">● 3D লাইভ</span>
+        <div class="dove-fly anim-el">🕊️🕊️</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title" data-bn="🕊️ কবুতরের খামার" data-en="🕊️ Pigeon Farm">🕊️ কবুতরের খামার</div>
+        <div class="card-desc" data-bn="জোড়া কবুতর, বাচ্চা উৎপাদন ও খাবারের খরচ" data-en="Pigeon pairs, squab breeding & feed cost">জোড়া কবুতর, বাচ্চা উৎপাদন ও খাবারের খরচ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Farm Quick Ledger -->
+  <div class="ledger-box" id="ledgerSection">
+    <h3 style="font-size:17px;">📒 খামার হিসাব ও নোট খাতা</h3>
+    <div class="form-row">
+      <select id="farmCat">
+        <option value="হাঁসের খামার">🦆 হাঁসের খামার</option>
+        <option value="গরুর খামার">🐄 গরুর খামার</option>
+        <option value="মুরগির খামার">🐓 মুরগির খামার</option>
+        <option value="মাছের খামার">🐟 মাছের খামার</option>
+        <option value="কবুতরের খামার">🕊️ কবুতরের খামার</option>
+      </select>
+      <input type="text" id="farmDesc" placeholder="বিবরণ লিখুন (যেমন: ৫টি চিনা হাঁস ও ৭টি রাজহাঁসের খাবার)">
+      <input type="number" id="farmAmount" placeholder="টাকার পরিমাণ (৳)">
+      <button class="btn-primary" onclick="addFarmEntry()">💾 হিসাব সেভ করুন</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+      <strong style="font-size:14px;">সংরক্ষিত হিস্ট্রি:</strong>
+      <button class="del-btn" onclick="deleteSelectedFarm()">☑️ মার্ক করা ডিলিট</button>
+    </div>
+    <div id="farmHistoryList"></div>
+  </div>
+</div>
+
+<!-- Invite Friends Modal -->
+<div class="modal" id="inviteModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">📲 বন্ধুদের ইনভাইট ও শেয়ার</div>
+      <button class="close-btn" onclick="closeModal('inviteModal')">✕</button>
+    </div>
+    <p style="font-size:13.5px; color:var(--subtext); line-height:1.5;">
+      নিচের যেকোনো সোশ্যাল মিডিয়া বাটনে চাপ দিয়ে সরাসরি বন্ধুদের ইনভাইট পাঠান, অথবা লিংক কপি করে মেসেজ করুন:
+    </p>
+
+    <div class="social-grid">
+      <button class="social-btn btn-wa" onclick="shareSocial('whatsapp')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+        WhatsApp
+      </button>
+
+      <button class="social-btn btn-fb" onclick="shareSocial('facebook')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+        Facebook
+      </button>
+
+      <button class="social-btn btn-msg" onclick="shareSocial('messenger')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 0c-6.627 0-12 4.975-12 11.111 0 3.497 1.745 6.616 4.472 8.652v4.237l4.086-2.242c1.09.301 2.246.464 3.442.464 6.627 0 12-4.974 12-11.111 0-6.136-5.373-11.111-12-11.111zm1.193 14.963l-3.056-3.259-5.963 3.259 6.559-6.963 3.13 3.259 5.889-3.259-6.559 6.963z"/></svg>
+        Messenger
+      </button>
+
+      <button class="social-btn btn-imo" onclick="shareSocial('native')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+        IMO / অন্যান্য
+      </button>
+    </div>
+
+    <div style="font-size:13px; font-weight:700; margin-top:10px;">🔗 অ্যাপের সরাসরি লিংক কপি করুন:</div>
+    <div class="link-box">
+      <input type="text" class="link-input" id="appShareUrl" readonly>
+      <button class="copy-btn" onclick="copyInviteLink()">📋 কপি</button>
+    </div>
+    <div id="copyStatus" style="font-size:12px; color:#10b981; font-weight:700; margin-top:6px; display:none;">✅ লিংক কপি হয়েছে! এখন যেকোনো জায়গায় পেস্ট করে পাঠাতে পারবেন।</div>
+  </div>
+</div>
+
+<!-- Settings Modal (Clean: Only App Preferences & Backup) -->
+<div class="modal" id="settingsModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ অ্যাপ সেটিংস (Settings)</div>
+      <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+
+    <div class="setting-row">
       <div>
-        <div style="font-size:18px; font-weight:700;">Smart Life</div>
-        <div style="font-size:12px; opacity:0.85;" data-bn="প্রজেক্ট ও খামার ম্যানেজার" data-en="Project & Farm Manager">প্রজেক্ট ও খামার ম্যানেজার</div>
+        <strong>🌙 নাইট মোড / ডে মোড</strong>
+        <div style="font-size:12px; color:var(--subtext);">ডার্ক বা লাইট থিম পরিবর্তন করুন</div>
       </div>
-      <button onclick="toggleMenu()" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">✕</button>
-    </div>
-    <ul class="sidebar-menu">
-      <li><a href="index.html" onclick="closeAllViews()">🏠 <span data-bn="হোম ড্যাশবোর্ড" data-en="Home Dashboard">হোম ড্যাশবোর্ড</span></a></li>
-      <li><a href="solar.html">☀️ <span data-bn="সোলার প্রজেক্ট হাব" data-en="Solar Project Hub">সোলার প্রজেক্ট হাব</span></a></li>
-      <li><a href="krishi.html">🌾 <span data-bn="কৃষি ও ফসল হাব" data-en="Agriculture & Crops">কৃষি ও ফসল হাব</span></a></li>
-      <li><button onclick="selectFarm('হাঁসের খামার')">🦆 <span data-bn="হাঁসের খামার" data-en="Duck Farm">হাঁসের খামার</span></button></li>
-      <li><button onclick="selectFarm('গরুর খামার')">🐄 <span data-bn="গরুর খামার" data-en="Cattle Farm">গরুর খামার</span></button></li>
-      <li><button onclick="selectFarm('মুরগির খামার')">🐓 <span data-bn="মুরগির খামার" data-en="Poultry Farm">মুরগির খামার</span></button></li>
-      <li><button onclick="selectFarm('মাছের খামার')">🐟 <span data-bn="মাছের খামার" data-en="Fish Farm">মাছের খামার</span></button></li>
-      <li><button onclick="selectFarm('কবুতরের খামার')">🕊️ <span data-bn="কবুতরের খামার" data-en="Pigeon Farm">কবুতরের খামার</span></button></li>
-
-      <div class="sidebar-divider"></div>
-      <!-- Bottom Settings & Info -->
-      <li><button onclick="openSettingsPanel()" style="color:var(--primary);">⚙️ <span data-bn="সেটিংস (Settings)" data-en="Settings">সেটিংস (Settings)</span></button></li>
-      <li><button onclick="openAboutPanel()">ℹ️ <span data-bn="অ্যাপ সম্পর্কে ও ব্যাকআপ" data-en="About & Backup">অ্যাপ সম্পর্কে ও ব্যাকআপ</span></button></li>
-    </ul>
-  </div>
-
-  <div class="container">
-    <!-- Main Home View -->
-    <div id="homeView">
-      <div class="grid">
-        <a href="solar.html" class="card-3d c-solar">
-          <div><span class="anim-stage sun-spin">☀️</span>⚡</div>
-          <div>
-            <div class="card-title" data-bn="সোলার প্রজেক্ট" data-en="Solar Project">সোলার প্রজেক্ট</div>
-            <div class="card-sub" data-bn="১৩টি টুল, লোড ও নেট মিটারিং" data-en="13 Tools, Load & Net Metering">১৩টি টুল, লোড ও নেট মিটারিং</div>
-          </div>
-        </a>
-
-        <a href="krishi.html" class="card-3d c-krishi">
-          <div><span class="anim-stage">🌾</span>🚜</div>
-          <div>
-            <div class="card-title" data-bn="কৃষি ও ফসল" data-en="Agriculture & Crops">কৃষি ও ফসল</div>
-            <div class="card-sub" data-bn="ধান, ভুট্টা, সবজি ও সার হিসাব" data-en="Rice, Maize, Veg & Fertilizer">ধান, ভুট্টা, সবজি ও সার হিসাব</div>
-          </div>
-        </a>
-
-        <button class="card-3d c-duck" onclick="selectFarm('হাঁসের খামার')">
-          <div><span class="anim-stage swim-anim">🦆</span>🌊</div>
-          <div>
-            <div class="card-title" data-bn="হাঁসের খামার" data-en="Duck Farm">হাঁসের খামার</div>
-            <div class="card-sub" data-bn="খাবার, ডিম ও খরচের হিসাব" data-en="Feed, Egg & Expense Log">খাবার, ডিম ও খরচের হিসাব</div>
-          </div>
-        </button>
-
-        <button class="card-3d c-cattle" onclick="selectFarm('গরুর খামার')">
-          <div><span class="anim-stage">🐄</span>🌿</div>
-          <div>
-            <div class="card-title" data-bn="গরুর খামার" data-en="Cattle Farm">গরুর খামার</div>
-            <div class="card-sub" data-bn="খাদ্য, চিকিৎসা ও লাভের খাতা" data-en="Feed, Care & Profit Log">খাদ্য, চিকিৎসা ও লাভের খাতা</div>
-          </div>
-        </button>
-
-        <button class="card-3d c-poultry" onclick="selectFarm('মুরগির খামার')">
-          <div><span class="anim-stage">🐓</span>🥚</div>
-          <div>
-            <div class="card-title" data-bn="মুরগির খামার" data-en="Poultry Farm">মুরগির খামার</div>
-            <div class="card-sub" data-bn="বাচ্চা, ভ্যাকসিন ও খরচ" data-en="Chicks, Vaccine & Cost">বাচ্চা, ভ্যাকসিন ও খরচ</div>
-          </div>
-        </button>
-
-        <button class="card-3d c-fish" onclick="selectFarm('মাছের খামার')">
-          <div><span class="anim-stage swim-anim">🐟</span>🫧</div>
-          <div>
-            <div class="card-title" data-bn="মাছের খামার" data-en="Fish Farm">মাছের খামার</div>
-            <div class="card-sub" data-bn="পোনা, খাবার ও পুকুর ব্যবস্থাপনা" data-en="Fingerlings, Feed & Pond">পোনা, খাবার ও পুকুর ব্যবস্থাপনা</div>
-          </div>
-        </button>
-
-        <button class="card-3d c-pigeon" onclick="selectFarm('কবুতরের খামার')">
-          <div><span class="anim-stage">🕊️</span>✨</div>
-          <div>
-            <div class="card-title" data-bn="কবুতরের খামার" data-en="Pigeon Farm">কবুতরের খামার</div>
-            <div class="card-sub" data-bn="জোড়া, বাচ্চা ও খাবারের হিসাব" data-en="Pairs, Squabs & Feed Log">জোড়া, বাচ্চা ও খাবারের হিসাব</div>
-          </div>
-        </button>
-      </div>
-
-      <!-- Quick Farm Expense & Record Logger -->
-      <div class="panel">
-        <h3>📝 <span id="selectedFarmTitle" data-bn="খামারের হিসাব ও নোট" data-en="Farm Expense & Notes">খামারের হিসাব ও নোট</span></h3>
-        <div class="form-grid">
-          <select id="farmCategory">
-            <option value="হাঁসের খামার">🦆 হাঁসের খামার</option>
-            <option value="গরুর খামার">🐄 গরুর খামার</option>
-            <option value="মুরগির খামার">🐓 মুরগির খামার</option>
-            <option value="মাছের খামার">🐟 মাছের খামার</option>
-            <option value="কবুতরের খামার">🕊️ কবুতরের খামার</option>
-          </select>
-          <select id="entryType">
-            <option value="খরচ">💸 খরচ (Expense)</option>
-            <option value="আয়">💰 আয় (Income)</option>
-          </select>
-        </div>
-        <div class="form-grid">
-          <input type="text" id="entryItem" placeholder="বিবরণ (যেমন: হাঁসের খাবার)">
-          <input type="number" id="entryAmount" placeholder="টাকার পরিমাণ">
-        </div>
-        <button class="btn btn-primary" onclick="addFarmRecord()">➕ <span data-bn="হিসাব সেভ করুন" data-en="Save Record">হিসাব সেভ করুন</span></button>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
-          <strong style="font-size:14px;" data-bn="সংরক্ষিত হিস্ট্রি" data-en="Saved History">সংরক্ষিত হিস্ট্রি</strong>
-          <button class="btn btn-danger" onclick="deleteSelectedRecords()">🗑️ <span data-bn="মার্ক করা ডিলিট" data-en="Delete Marked">মার্ক করা ডিলিট</span></button>
-        </div>
-        <div id="farmHistoryList"></div>
-      </div>
+      <label class="switch">
+        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+        <span class="slider"></span>
+      </label>
     </div>
 
-    <!-- Settings View -->
-    <div id="settingsView" style="display:none;">
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-          <h3 style="margin:0;">⚙️ <span data-bn="অ্যাপ সেটিংস (Settings)" data-en="App Settings">অ্যাপ সেটিংস (Settings)</span></h3>
-          <button class="btn btn-outline" onclick="closeAllViews()">← <span data-bn="হোমে ফিরুন" data-en="Back Home">হোমে ফিরুন</span></button>
-        </div>
-
-        <!-- Night / Light Mode -->
-        <div class="setting-row">
-          <div class="setting-info">
-            <h4>🌙 <span data-bn="নাইট মোড (Dark / Night Mode)" data-en="Night Mode (Dark Theme)">নাইট মোড (Dark / Night Mode)</span></h4>
-            <p data-bn="রাতে চোখের আরামের জন্য ডার্ক থিম চালু করুন" data-en="Enable dark theme for comfortable night viewing">রাতে চোখের আরামের জন্য ডার্ক থিম চালু করুন</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <!-- Language Switch -->
-        <div class="setting-row">
-          <div class="setting-info">
-            <h4>🌐 <span data-bn="অ্যাপের ভাষা (Language)" data-en="App Language">অ্যাপের ভাষা (Language)</span></h4>
-            <p data-bn="বাংলা অথবা ইংরেজি ভাষা নির্বাচন করুন" data-en="Switch between Bangla and English">বাংলা অথবা ইংরেজি ভাষা নির্বাচন করুন</p>
-          </div>
-          <div class="lang-group">
-            <button class="lang-btn active" id="btnBn" onclick="setLanguage('bn')">বাংলা</button>
-            <button class="lang-btn" id="btnEn" onclick="setLanguage('en')">English</button>
-          </div>
-        </div>
-
-        <!-- 3D Animation Toggle -->
-        <div class="setting-row">
-          <div class="setting-info">
-            <h4>🎬 <span data-bn="৩ডি লাইভ অ্যানিমেশন" data-en="3D Live Animations">৩ডি লাইভ অ্যানিমেশন</span></h4>
-            <p data-bn="ব্যাটারি সাশ্রয় করতে চাইলে অ্যানিমেশন বন্ধ রাখতে পারেন" data-en="Turn off animations to save battery">ব্যাটারি সাশ্রয় করতে চাইলে অ্যানিমেশন বন্ধ রাখতে পারেন</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="animToggle" checked onchange="toggleAnimations(this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <!-- Large Font Toggle -->
-        <div class="setting-row">
-          <div class="setting-info">
-            <h4>🔠 <span data-bn="বড় ফন্ট সাইজ (Large Text)" data-en="Large Font Size">বড় ফন্ট সাইজ (Large Text)</span></h4>
-            <p data-bn="লেখাগুলো আরও বড় ও স্পষ্ট করে দেখুন" data-en="Make text larger and easier to read">লেখাগুলো আরও বড় ও স্পষ্ট করে দেখুন</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="fontToggle" onchange="toggleLargeFont(this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <!-- Auto Backup Reminder -->
-        <div class="setting-row">
-          <div class="setting-info">
-            <h4>🔔 <span data-bn="ডাটা সেভ ও সাউন্ড ফিডব্যাক" data-en="Save & Sound Feedback">ডাটা সেভ ও সাউন্ড ফিডব্যাক</span></h4>
-            <p data-bn="হিসাব সেভ হলে নিশ্চিতকরণ মেসেজ দেখাবে" data-en="Show confirmation alert when saving data">হিসাব সেভ হলে নিশ্চিতকরণ মেসেজ দেখাবে</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="alertToggle" checked onchange="toggleAlerts(this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
+    <div class="setting-row">
+      <div>
+        <strong>🌐 ভাষা (বাংলা / English)</strong>
+        <div style="font-size:12px; color:var(--subtext);">মেনু ও কার্ডের ভাষা পরিবর্তন করুন</div>
       </div>
-
-      <!-- Backup & Restore Section inside Settings -->
-      <div class="panel">
-        <h3>💾 <span data-bn="ডাটা ব্যাকআপ ও রিস্টোর" data-en="Data Backup & Restore">ডাটা ব্যাকআপ ও রিস্টোর</span></h3>
-        <p style="font-size:13px; color:var(--subtext); margin-bottom:12px;" data-bn="আপনার সব হিসাব নিরাপদ রাখতে ফোনে ব্যাকআপ ফাইল ডাউনলোড করে রাখুন।" data-en="Download a backup file to keep all your records safe.">আপনার সব হিসাব নিরাপদ রাখতে ফোনে ব্যাকআপ ফাইল ডাউনলোড করে রাখুন।</p>
-        <div style="display:flex; gap:10px;">
-          <button class="btn btn-primary" onclick="downloadBackup()">⬇️ <span data-bn="ব্যাকআপ ডাউনলোড" data-en="Download Backup">ব্যাকআপ ডাউনলোড</span></button>
-          <label class="btn btn-outline" style="width:100%; cursor:pointer;">
-            ⬆️ <span data-bn="রিস্টোর করুন" data-en="Restore File">রিস্টোর করুন</span>
-            <input type="file" accept=".json" style="display:none;" onchange="restoreBackup(event)">
-          </label>
-        </div>
-      </div>
+      <button class="copy-btn" id="langToggleBtn" onclick="toggleLanguage()">English</button>
     </div>
 
-    <!-- About View -->
-    <div id="aboutView" style="display:none;">
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 style="margin:0;">ℹ️ <span data-bn="Smart Life অ্যাপ সম্পর্কে" data-en="About Smart Life App">Smart Life অ্যাপ সম্পর্কে</span></h3>
-          <button class="btn btn-outline" onclick="closeAllViews()">← <span data-bn="হোমে ফিরুন" data-en="Back Home">হোমে ফিরুন</span></button>
-        </div>
-        <p style="font-size:14px; line-height:1.6; color:var(--subtext);">
-          <strong>Smart Life (Version 3.0 Pro)</strong> — এটি আপনার ব্যক্তিগত সোলার প্রজেক্ট, কৃষি ও খামার ব্যবস্থাপনার একটি পূর্ণাঙ্গ অফলাইন-সক্ষম স্মার্ট অ্যাপ। আপনার সব ডাটা আপনার ফোনের লোকাল স্টোরেজে সম্পূর্ণ নিরাপদ থাকে।
-        </p>
-        <div style="margin-top:14px; padding:12px; border-radius:10px; background:var(--input-bg); font-size:13px;">
-          <div>✅ <strong>সোলার হাব:</strong> ১৩টি ইঞ্জিনিয়ারিং টুল, লোড ও নেট মিটারিং</div>
-          <div style="margin-top:4px;">✅ <strong>কৃষি হাব:</strong> সরকারি কৃষি তথ্য, ধান ও ভুট্টা ক্যালকুলেটর</div>
-          <div style="margin-top:4px;">✅ <strong>থিম ও ভাষা:</strong> নাইট মোড, ডে মোড এবং বাংলা/ইংরেজি সাপোর্ট</div>
-        </div>
+    <div class="setting-row">
+      <div>
+        <strong>🎬 ৩ডি লাইভ অ্যানিমেশন</strong>
+        <div style="font-size:12px; color:var(--subtext);">ব্যাটারি সাশ্রয়ে অ্যানিমেশন অন/অফ করুন</div>
       </div>
+      <label class="switch">
+        <input type="checkbox" id="animToggle" checked onchange="toggleAnim()">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <strong>🔠 বড় ফন্ট সাইজ (Large Text)</strong>
+        <div style="font-size:12px; color:var(--subtext);">লেখা আরও বড় ও স্পষ্ট করে দেখুন</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="fontToggle" onchange="toggleFont()">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div style="margin-top:16px; display:flex; gap:8px;">
+      <button class="btn-primary" style="flex:1; background:#059669;" onclick="downloadBackup()">💾 ব্যাকআপ ডাউনলোড</button>
+      <label class="btn-primary" style="flex:1; background:#475569; text-align:center;">
+        📂 ব্যাকআপ রিস্টোর
+        <input type="file" accept=".json" style="display:none;" onchange="restoreBackup(event)">
+      </label>
     </div>
   </div>
+</div>
 
 <script>
-  // Sidebar Toggle
+  const APP_URL = window.location.href.split('#')[0];
+  document.getElementById('appShareUrl').value = APP_URL;
+
   function toggleMenu() {
     document.getElementById('sidebar').classList.toggle('active');
     document.getElementById('overlay').classList.toggle('active');
   }
 
-  function closeAllViews() {
-    document.getElementById('homeView').style.display = 'block';
-    document.getElementById('settingsView').style.display = 'none';
-    document.getElementById('aboutView').style.display = 'none';
+  function openModal(id) {
     document.getElementById('sidebar').classList.remove('active');
     document.getElementById('overlay').classList.remove('active');
+    document.getElementById(id).classList.add('active');
   }
 
-  function openSettingsPanel() {
-    document.getElementById('homeView').style.display = 'none';
-    document.getElementById('aboutView').style.display = 'none';
-    document.getElementById('settingsView').style.display = 'block';
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  function focusLedger(cat) {
     document.getElementById('sidebar').classList.remove('active');
     document.getElementById('overlay').classList.remove('active');
+    document.getElementById('farmCat').value = cat;
+    document.getElementById('ledgerSection').scrollIntoView({ behavior: 'smooth' });
   }
 
-  function openAboutPanel() {
-    document.getElementById('homeView').style.display = 'none';
-    document.getElementById('settingsView').style.display = 'none';
-    document.getElementById('aboutView').style.display = 'block';
-    document.getElementById('sidebar').classList.remove('active');
-    document.getElementById('overlay').classList.remove('active');
-  }
-
-  function selectFarm(name) {
-    closeAllViews();
-    document.getElementById('farmCategory').value = name;
-    document.getElementById('selectedFarmTitle').innerText = name + ' - হিসাব';
-    document.getElementById('entryItem').focus();
-  }
-
-  // Settings Management (Saved across all pages via localStorage)
-  function applySavedSettings() {
-    const isDark = localStorage.getItem('sl_dark_mode') === 'true';
-    const lang = localStorage.getItem('sl_lang') || 'bn';
-    const anim = localStorage.getItem('sl_anim') !== 'false';
-    const largeFont = localStorage.getItem('sl_large_font') === 'true';
-    const alerts = localStorage.getItem('sl_alerts') !== 'false';
-
-    document.body.classList.toggle('dark-mode', isDark);
-    document.getElementById('darkModeToggle').checked = isDark;
-
-    document.body.classList.toggle('no-anim', !anim);
-    document.getElementById('animToggle').checked = anim;
-
-    document.body.classList.toggle('large-font', largeFont);
-    document.getElementById('fontToggle').checked = largeFont;
-
-    document.getElementById('alertToggle').checked = alerts;
-    setLanguage(lang, false);
-  }
-
-  function toggleDarkMode(val) {
-    localStorage.setItem('sl_dark_mode', val);
-    document.body.classList.toggle('dark-mode', val);
-  }
-
-  function toggleAnimations(val) {
-    localStorage.setItem('sl_anim', val);
-    document.body.classList.toggle('no-anim', !val);
-  }
-
-  function toggleLargeFont(val) {
-    localStorage.setItem('sl_large_font', val);
-    document.body.classList.toggle('large-font', val);
-  }
-
-  function toggleAlerts(val) {
-    localStorage.setItem('sl_alerts', val);
-  }
-
-  function setLanguage(lang, save = true) {
-    if (save) localStorage.setItem('sl_lang', lang);
-    document.getElementById('btnBn').classList.toggle('active', lang === 'bn');
-    document.getElementById('btnEn').classList.toggle('active', lang === 'en');
-    document.querySelectorAll('[data-bn]').forEach(el => {
-      el.innerText = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-bn');
-    });
-  }
-
-  // Farm History Logic
-  let farmRecords = JSON.parse(localStorage.getItem('smartLifeFarmRecords') || '[]');
-
-  function addFarmRecord() {
-    const cat = document.getElementById('farmCategory').value;
-    const type = document.getElementById('entryType').value;
-    const item = document.getElementById('entryItem').value.trim();
-    const amount = parseFloat(document.getElementById('entryAmount').value);
-    if (!item || isNaN(amount)) return alert('বিবরণ এবং টাকার পরিমাণ লিখুন!');
-
-    const now = new Date().toLocaleString('bn-BD');
-    farmRecords.unshift({ id: Date.now(), cat, type, item, amount, time: now });
-    localStorage.setItem('smartLifeFarmRecords', JSON.stringify(farmRecords));
-    document.getElementById('entryItem').value = '';
-    document.getElementById('entryAmount').value = '';
-    renderFarmHistory();
-    if (localStorage.getItem('sl_alerts') !== 'false') {
-      alert('✅ হিসাব সফলভাবে সেভ হয়েছে!');
+  // Social Share & Copy
+  function shareSocial(platform) {
+    const text = encodeURIComponent("⚡ Smart Life - সোলার প্রজেক্ট, কৃষি ও খামার ব্যবস্থাপনার স্মার্ট অ্যাপ! লিংকটি ভিজিট করুন: " + APP_URL);
+    const url = encodeURIComponent(APP_URL);
+    if (platform === 'whatsapp') {
+      window.open("https://api.whatsapp.com/send?text=" + text, "_blank");
+    } else if (platform === 'facebook') {
+      window.open("https://www.facebook.com/sharer/sharer.php?u=" + url, "_blank");
+    } else if (platform === 'messenger') {
+      window.open("fb-messenger://share/?link=" + url, "_blank");
+      copyInviteLink();
+    } else {
+      if (navigator.share) {
+        navigator.share({ title: 'Smart Life App', text: 'সোলার প্রজেক্ট ও কৃষি ব্যবস্থাপনার স্মার্ট অ্যাপ:', url: APP_URL });
+      } else {
+        copyInviteLink();
+      }
     }
   }
 
-  function deleteSingleRecord(id) {
-    farmRecords = farmRecords.filter(r => r.id !== id);
-    localStorage.setItem('smartLifeFarmRecords', JSON.stringify(farmRecords));
-    renderFarmHistory();
+  function copyInviteLink() {
+    const input = document.getElementById('appShareUrl');
+    input.select();
+    input.setSelectionRange(0, 99999);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(APP_URL);
+    } else {
+      document.execCommand('copy');
+    }
+    const status = document.getElementById('copyStatus');
+    status.style.display = 'block';
+    setTimeout(() => { status.style.display = 'none'; }, 3500);
   }
 
-  function deleteSelectedRecords() {
-    const checked = Array.from(document.querySelectorAll('.rec-chk:checked')).map(c => Number(c.value));
-    if (!checked.length) return alert('ডিলিট করার জন্য অন্তত একটি হিসাব মার্ক করুন!');
-    farmRecords = farmRecords.filter(r => !checked.includes(r.id));
-    localStorage.setItem('smartLifeFarmRecords', JSON.stringify(farmRecords));
-    renderFarmHistory();
+  // Settings Logic
+  function toggleDarkMode() {
+    const isDark = document.getElementById('darkModeToggle').checked;
+    document.body.classList.toggle('dark-mode', isDark);
+    localStorage.setItem('sl_dark', isDark ? '1' : '0');
   }
 
-  function renderFarmHistory() {
-    const box = document.getElementById('farmHistoryList');
-    if (!farmRecords.length) {
-      box.innerHTML = '<p style="font-size:13px; color:var(--subtext); margin-top:10px;">এখনো কোনো হিসাব সেভ করা হয়নি।</p>';
+  function toggleAnim() {
+    const isOn = document.getElementById('animToggle').checked;
+    document.body.classList.toggle('no-anim', !isOn);
+    localStorage.setItem('sl_anim', isOn ? '1' : '0');
+  }
+
+  function toggleFont() {
+    const isLarge = document.getElementById('fontToggle').checked;
+    document.body.classList.toggle('large-font', isLarge);
+    localStorage.setItem('sl_font', isLarge ? '1' : '0');
+  }
+
+  let currentLang = localStorage.getItem('sl_lang') || 'bn';
+  function applyLanguage() {
+    document.querySelectorAll('[data-bn]').forEach(el => {
+      el.textContent = currentLang === 'bn' ? el.getAttribute('data-bn') : el.getAttribute('data-en');
+    });
+    document.getElementById('langToggleBtn').textContent = currentLang === 'bn' ? 'English' : 'বাংলা';
+  }
+  function toggleLanguage() {
+    currentLang = currentLang === 'bn' ? 'en' : 'bn';
+    localStorage.setItem('sl_lang', currentLang);
+    applyLanguage();
+  }
+
+  // Load Saved Settings
+  if (localStorage.getItem('sl_dark') === '1') {
+    document.getElementById('darkModeToggle').checked = true;
+    document.body.classList.add('dark-mode');
+  }
+  if (localStorage.getItem('sl_anim') === '0') {
+    document.getElementById('animToggle').checked = false;
+    document.body.classList.add('no-anim');
+  }
+  if (localStorage.getItem('sl_font') === '1') {
+    document.getElementById('fontToggle').checked = true;
+    document.body.classList.add('large-font');
+  }
+  applyLanguage();
+
+  // Farm Ledger
+  let farmLogs = JSON.parse(localStorage.getItem('sl_farm_logs') || '[]');
+  function renderFarmLogs() {
+    const list = document.getElementById('farmHistoryList');
+    if (farmLogs.length === 0) {
+      list.innerHTML = '<div style="font-size:13px; color:var(--subtext); margin-top:8px;">কোনো হিসাব জমা নেই।</div>';
       return;
     }
-    box.innerHTML = farmRecords.map(r => `
+    list.innerHTML = farmLogs.map((item, idx) => `
       <div class="history-item">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <input type="checkbox" class="rec-chk" value="${r.id}" style="width:18px; height:18px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" class="farm-chk" data-idx="${idx}">
           <div>
-            <div><span class="badge">${r.cat}</span> <strong>${r.item}</strong></div>
-            <div style="font-size:12px; color:var(--subtext); margin-top:3px;">${r.type}: <strong>${r.amount} ৳</strong> • ${r.time}</div>
+            <strong>[${item.cat}]</strong> ${item.desc} - <b>৳${item.amount}</b>
+            <div style="font-size:11px; color:var(--subtext);">${item.time}</div>
           </div>
         </div>
-        <button class="btn btn-danger" onclick="deleteSingleRecord(${r.id})">🗑️</button>
+        <button class="del-btn" onclick="deleteSingleFarm(${idx})">🗑️</button>
       </div>
     `).join('');
   }
 
-  // Backup & Restore
+  function addFarmEntry() {
+    const cat = document.getElementById('farmCat').value;
+    const desc = document.getElementById('farmDesc').value.trim();
+    const amount = document.getElementById('farmAmount').value.trim();
+    if (!desc || !amount) return alert('বিবরণ এবং টাকার পরিমাণ লিখুন');
+    const now = new Date().toLocaleString('bn-BD');
+    farmLogs.unshift({ cat, desc, amount, time: now });
+    localStorage.setItem('sl_farm_logs', JSON.stringify(farmLogs));
+    document.getElementById('farmDesc').value = '';
+    document.getElementById('farmAmount').value = '';
+    renderFarmLogs();
+  }
+
+  function deleteSingleFarm(idx) {
+    farmLogs.splice(idx, 1);
+    localStorage.setItem('sl_farm_logs', JSON.stringify(farmLogs));
+    renderFarmLogs();
+  }
+
+  function deleteSelectedFarm() {
+    const checks = Array.from(document.querySelectorAll('.farm-chk:checked')).map(c => Number(c.dataset.idx));
+    if (checks.length === 0) return alert('ডিলিট করার জন্য অন্তত একটি আইটেম মার্ক করুন');
+    farmLogs = farmLogs.filter((_, idx) => !checks.includes(idx));
+    localStorage.setItem('sl_farm_logs', JSON.stringify(farmLogs));
+    renderFarmLogs();
+  }
+
   function downloadBackup() {
     const data = JSON.stringify(localStorage);
     const blob = new Blob([data], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'smart-life-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.download = 'smart-life-backup.json';
     a.click();
   }
 
@@ -643,25 +709,20 @@
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(evt) {
-      try {
-        const parsed = JSON.parse(evt.target.result);
-        Object.keys(parsed).forEach(k => localStorage.setItem(k, parsed[k]));
-        alert('✅ সব ব্যাকআপ ডাটা সফলভাবে রিস্টোর হয়েছে!');
-        location.reload();
-      } catch (err) {
-        alert('❌ ভুল ব্যাকআপ ফাইল!');
-      }
+    reader.onload = function(ev) {
+      const obj = JSON.parse(ev.target.result);
+      Object.keys(obj).forEach(k => localStorage.setItem(k, obj[k]));
+      alert('✅ ব্যাকআপ রিস্টোর সফল হয়েছে!');
+      location.reload();
     };
     reader.readAsText(file);
   }
 
+  renderFarmLogs();
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
-
-  applySavedSettings();
-  renderFarmHistory();
 </script>
 </body>
 </html>
