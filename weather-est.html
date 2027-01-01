@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>আবহাওয়া অনুযায়ী উৎপাদন অনুমান - Smart Life</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f0f4f8; color: #1e293b; padding-bottom: 40px; }
+  .header { background: linear-gradient(135deg, #0284c7, #0369a1); color: white; padding: 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+  .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 14px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; text-decoration: none; }
+  .header h1 { font-size: 18px; }
+  .container { max-width: 600px; margin: 16px auto; padding: 0 14px; }
+  .card { background: white; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .card h2 { font-size: 16px; color: #0369a1; margin-bottom: 12px; border-bottom: 2px solid #e0f2fe; padding-bottom: 8px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #475569; }
+  input, select { width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; margin-bottom: 14px; background: #f8fafc; }
+  .weather-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  .w-btn { border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 12px 8px; text-align: center; cursor: pointer; transition: 0.2s; }
+  .w-btn.active { border-color: #0284c7; background: #e0f2fe; font-weight: bold; color: #0369a1; }
+  .w-icon { font-size: 28px; display: block; margin-bottom: 4px; }
+  .calc-btn { width: 100%; background: linear-gradient(135deg, #0284c7, #0369a1); color: white; border: none; padding: 13px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .result-box { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 1.5px solid #6ee7b7; border-radius: 12px; padding: 16px; margin-top: 16px; text-align: center; display: none; }
+  .res-val { font-size: 28px; font-weight: 800; color: #047857; margin: 6px 0; }
+  .res-sub { font-size: 13px; color: #065f46; }
+  .history-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 6px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="solar.html" class="back-btn">← ফিরে যান</a>
+  <h1>☀️ আবহাওয়া অনুযায়ী উৎপাদন অনুমান</h1>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h2>দৈনিক সোলার উৎপাদন হিসাব করুন</h2>
+    <label>আপনার মোট সোলার প্যানেলের ওয়াট (Watts):</label>
+    <input type="number" id="panelWatts" placeholder="যেমন: 1440 (৭২০ ওয়াটের ২টি প্যানেল)" value="1440">
+
+    <label>আজকের আবহাওয়ার ধরন বেছে নিন:</label>
+    <div class="weather-grid">
+      <div class="w-btn active" onclick="selectWeather(this, 4.8, 'কড়া রোদ ও পরিষ্কার আকাশ')">
+        <span class="w-icon">☀️</span>কড়া রোদ (১০০%)
+      </div>
+      <div class="w-btn" onclick="selectWeather(this, 3.6, 'হালকা মেঘলা আকাশ')">
+        <span class="w-icon">⛅</span>হালকা মেঘ (৭৫%)
+      </div>
+      <div class="w-btn" onclick="selectWeather(this, 2.2, 'ঘন মেঘলা দিন')">
+        <span class="w-icon">☁️</span>ঘন মেঘলা (৪৫%)
+      </div>
+      <div class="w-btn" onclick="selectWeather(this, 1.1, 'বৃষ্টি ও দুর্যোগপূর্ণ আবহাওয়া')">
+        <span class="w-icon">🌧️</span>বৃষ্টিমুখর দিন (২৫%)
+      </div>
+    </div>
+
+    <label>প্রতি ইউনিট বিদ্যুতের আনুমানিক দর (টাকা):</label>
+    <input type="number" id="unitRate" value="8.5" step="0.5">
+
+    <button class="calc-btn" onclick="calculateWeather()">⚡ আজকের উৎপাদন হিসাব ও সেভ করুন</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="res-sub" id="resWeatherLabel">কড়া রোদ ও পরিষ্কার আকাশ</div>
+      <div class="res-val" id="resUnits">0.00 ইউনিট (kWh)</div>
+      <div class="res-sub" id="resMoney">আনুমানিক বিদ্যুৎ সাশ্রয়: ৳ ০</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📜 সংরক্ষিত আবহাওয়া উৎপাদন হিস্ট্রি</h2>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<script>
+  let selectedFactor = 4.8;
+  let selectedLabel = 'কড়া রোদ ও পরিষ্কার আকাশ';
+
+  function selectWeather(el, factor, label) {
+    document.querySelectorAll('.w-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedFactor = factor;
+    selectedLabel = label;
+  }
+
+  function calculateWeather() {
+    const watts = parseFloat(document.getElementById('panelWatts').value) || 0;
+    const rate = parseFloat(document.getElementById('unitRate').value) || 0;
+    if (watts <= 0) return alert('সোলার প্যানেলের মোট ওয়াট লিখুন!');
+
+    const kw = watts / 1000;
+    const units = (kw * selectedFactor * 0.85).toFixed(2);
+    const savedMoney = Math.round(units * rate);
+
+    document.getElementById('resWeatherLabel').innerText = selectedLabel + ' (' + watts + 'W প্যানেল)';
+    document.getElementById('resUnits').innerText = units + ' ইউনিট (kWh)';
+    document.getElementById('resMoney').innerText = 'আনুমানিক বিদ্যুৎ সাশ্রয়: ৳ ' + savedMoney;
+    document.getElementById('resultBox').style.display = 'block';
+
+    const history = JSON.parse(localStorage.getItem('solar_weather_hist') || '[]');
+    history.unshift({
+      id: Date.now(),
+      date: new Date().toLocaleString('bn-BD'),
+      watts: watts,
+      weather: selectedLabel,
+      units: units,
+      money: savedMoney
+    });
+    localStorage.setItem('solar_weather_hist', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function deleteItem(id) {
+    let history = JSON.parse(localStorage.getItem('solar_weather_hist') || '[]');
+    history = history.filter(item => item.id !== id);
+    localStorage.setItem('solar_weather_hist', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    const history = JSON.parse(localStorage.getItem('solar_weather_hist') || '[]');
+    if (history.length === 0) {
+      list.innerHTML = '<p style="color:#64748b;font-size:13px;text-align:center;">এখনো কোনো হিসাব সেভ করা হয়নি।</p>';
+      return;
+    }
+    list.innerHTML = history.map(h => `
+      <div class="history-item">
+        <div>
+          <div style="font-weight:bold;color:#0f172a;font-size:14px;">${h.weather} (${h.watts}W)</div>
+          <div style="color:#047857;font-weight:700;font-size:14px;">উৎপাদন: ${h.units} kWh | সাশ্রয়: ৳${h.money}</div>
+          <div style="color:#64748b;font-size:11px;">🕒 ${h.date}</div>
+        </div>
+        <button class="del-btn" onclick="deleteItem(${h.id})">🗑️</button>
+      </div>
+    `).join('');
+  }
+  renderHistory();
+</script>
+</body>
+</html>

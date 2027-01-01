@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ব্রেকার ও কেবল সেফটি চেকলিস্ট</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body { background: #f1f5f9; color: #1e293b; padding-bottom: 30px; }
+  .header { background: #0f172a; color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .back-btn { background: #1e293b; color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+  .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+  .check-row input { width: 20px; height: 20px; margin-top: 2px; accent-color: #059669; }
+  .check-row label { font-size: 13px; line-height: 1.5; cursor: pointer; }
+  .status-bar { background: #e0f2fe; padding: 12px; border-radius: 10px; text-align: center; font-weight: 700; font-size: 14px; color: #0369a1; margin-bottom: 12px; }
+  .btn { background: #475569; color: #fff; border: none; padding: 10px; border-radius: 8px; width: 100%; font-size: 13px; margin-top: 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="solar.html" class="back-btn">← সোলার হাব</a>
+  <h2 style="font-size:16px;">🔌 ব্রেকার ও কেবল সেফটি চেকলিস্ট</h2>
+</div>
+<div class="container">
+  <div class="card">
+    <div class="status-bar" id="statusBar">চেকলিস্ট সম্পন্ন: ০ / ৮ টি</div>
+    <div id="checkList"></div>
+    <button class="btn" onclick="resetChecks()">সব টিক রিসেট করুন</button>
+  </div>
+</div>
+<script>
+  const items = [
+    "১. সোলার প্যানেলের পজিটিভ (+) ও নেগেটিভ (-) তার সঠিকভাবে পোলারিটি যাচাই করা হয়েছে।",
+    "২. প্যানেল থেকে আসা লাইনে সঠিক মানের DC MCB এবং DC SPD (সার্জ প্রোটেক্টর) লাগানো হয়েছে।",
+    "৩. ব্যাটারি ও ইনভার্টারের মাঝে হাই-অ্যাম্পিয়ার DC ব্রেকার বা ফিউজ যুক্ত করা হয়েছে।",
+    "৪. ইনভার্টার চালু করার সময় প্রথমে ব্যাটারি ব্রেকার অন করা হয়েছে (আগে প্যানেল নয়)।",
+    "৫. মেইন গ্রিড AC ইনপুটে MCB, RCB/RCCB এবং ওভার-ভোল্টেজ প্রোটেক্টর বসানো হয়েছে।",
+    "৬. ইনভার্টারের AC আউটপুটে আলাদা 32A MCB ও ATS সুইচের সংযোগ পরীক্ষা করা হয়েছে।",
+    "৭. প্যানেলের ফ্রেম, SPD এবং ইনভার্টার বডির সাথে আলাদা কপার আর্থিং (Earthing) যুক্ত আছে।",
+    "৮. সব তারের লুপ (Lug) ও স্ক্রু শক্ত করে টাইট দেওয়া হয়েছে যাতে স্পার্ক বা গরম না হয়।"
+  ];
+  let saved = JSON.parse(localStorage.getItem('smartSolarSafety') || '[]');
+  function render() {
+    const box = document.getElementById('checkList');
+    box.innerHTML = items.map((txt, idx) => `
+      <div class="check-row">
+        <input type="checkbox" id="chk_${idx}" ${saved.includes(idx) ? 'checked' : ''} onchange="toggle(${idx})">
+        <label for="chk_${idx}">${txt}</label>
+      </div>
+    `).join('');
+    const bar = document.getElementById('statusBar');
+    bar.innerText = `চেকলিস্ট সম্পন্ন: ${saved.length} / ${items.length} টি`;
+    if (saved.length === items.length) {
+      bar.style.background = '#dcfce7'; bar.style.color = '#15803d';
+      bar.innerText = '✅ সব সেফটি চেক সম্পন্ন! সিস্টেম চালুর জন্য নিরাপদ।';
+    } else {
+      bar.style.background = '#e0f2fe'; bar.style.color = '#0369a1';
+    }
+  }
+  function toggle(idx) {
+    if (saved.includes(idx)) saved = saved.filter(i => i !== idx);
+    else saved.push(idx);
+    localStorage.setItem('smartSolarSafety', JSON.stringify(saved));
+    render();
+  }
+  function resetChecks() {
+    saved = [];
+    localStorage.setItem('smartSolarSafety', JSON.stringify(saved));
+    render();
+  }
+  render();
+</script>
+</body>
+</html>

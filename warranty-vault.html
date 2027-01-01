@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ওয়ারেন্টি ও সার্ভিসিং ভল্ট - Smart Life</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f0f4f8; color: #1e293b; padding-bottom: 40px; }
+  .header { background: linear-gradient(135deg, #4f46e5, #3730a3); color: white; padding: 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+  .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 14px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; text-decoration: none; }
+  .header h1 { font-size: 18px; }
+  .container { max-width: 600px; margin: 16px auto; padding: 0 14px; }
+  .card { background: white; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .card h2 { font-size: 16px; color: #3730a3; margin-bottom: 12px; border-bottom: 2px solid #e0e7ff; padding-bottom: 8px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #475569; }
+  input, select, textarea { width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; margin-bottom: 12px; background: #f8fafc; }
+  .save-btn { width: 100%; background: linear-gradient(135deg, #4f46e5, #3730a3); color: white; border: none; padding: 13px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .vault-item { background: #f8fafc; border-left: 5px solid #4f46e5; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+  .vault-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .badge { background: #e0e7ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-block; margin-bottom: 4px; }
+  .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 6px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .call-btn { display: inline-block; background: #10b981; color: white; text-decoration: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="solar.html" class="back-btn">← ফিরে যান</a>
+  <h1>🛠️ ওয়ারেন্টি ও সার্ভিসিং ভল্ট</h1>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h2>নতুন ওয়ারেন্টি তথ্য সেভ করুন</h2>
+    <label>যন্ত্রের ধরন:</label>
+    <select id="itemType">
+      <option value="☀️ সোলার প্যানেল">☀️ সোলার প্যানেল</option>
+      <option value="⚡ সোলার ইনভার্টার">⚡ সোলার ইনভার্টার</option>
+      <option value="🔋 সোলার ব্যাটারি">🔋 সোলার ব্যাটারি</option>
+      <option value="🔌 স্মার্ট ব্রেকার / ATS">🔌 স্মার্ট ব্রেকার / ATS</option>
+      <option value="🛠️ অন্যান্য যন্ত্রাংশ">🛠️ অন্যান্য যন্ত্রাংশ</option>
+    </select>
+
+    <label>ব্র্যান্ড ও মডেল নাম:</label>
+    <input type="text" id="brandModel" placeholder="যেমন: PowMr 3.2kW 24V / Jinko 720W">
+
+    <label>কেনার তারিখ:</label>
+    <input type="date" id="buyDate">
+
+    <label>ওয়ারেন্টি মেয়াদ শেষ হওয়ার তারিখ:</label>
+    <input type="date" id="expDate">
+
+    <label>দোকান বা কোম্পানির নাম ও ফোন নম্বর:</label>
+    <input type="text" id="shopInfo" placeholder="যেমন: Jui Power BD - 017XXXXXXXX">
+
+    <label>সিরিয়াল নম্বর / নোট (ঐচ্ছিক):</label>
+    <textarea id="notes" rows="2" placeholder="মেমো নম্বর বা সিরিয়াল নম্বর লিখে রাখুন..."></textarea>
+
+    <button class="save-btn" onclick="saveWarranty()">💾 ওয়ারেন্টি ভল্টে সেভ করুন</button>
+  </div>
+
+  <div class="card">
+    <h2>🔐 সংরক্ষিত ওয়ারেন্টি কার্ডসমূহ</h2>
+    <div id="vaultList"></div>
+  </div>
+</div>
+
+<script>
+  function saveWarranty() {
+    const type = document.getElementById('itemType').value;
+    const model = document.getElementById('brandModel').value.trim();
+    const buyDate = document.getElementById('buyDate').value;
+    const expDate = document.getElementById('expDate').value;
+    const shop = document.getElementById('shopInfo').value.trim();
+    const notes = document.getElementById('notes').value.trim();
+
+    if (!model) return alert('ব্র্যান্ড ও মডেলের নাম লিখুন!');
+
+    const list = JSON.parse(localStorage.getItem('solar_warranty_vault') || '[]');
+    list.unshift({
+      id: Date.now(),
+      type, model, buyDate, expDate, shop, notes
+    });
+    localStorage.setItem('solar_warranty_vault', JSON.stringify(list));
+
+    document.getElementById('brandModel').value = '';
+    document.getElementById('shopInfo').value = '';
+    document.getElementById('notes').value = '';
+    renderVault();
+  }
+
+  function deleteVault(id) {
+    if (!confirm('এই ওয়ারেন্টি তথ্যটি মুছে ফেলতে চান?')) return;
+    let list = JSON.parse(localStorage.getItem('solar_warranty_vault') || '[]');
+    list = list.filter(i => i.id !== id);
+    localStorage.setItem('solar_warranty_vault', JSON.stringify(list));
+    renderVault();
+  }
+
+  function renderVault() {
+    const container = document.getElementById('vaultList');
+    const list = JSON.parse(localStorage.getItem('solar_warranty_vault') || '[]');
+    if (list.length === 0) {
+      container.innerHTML = '<p style="color:#64748b;font-size:13px;text-align:center;">এখনো কোনো ওয়ারেন্টি তথ্য সেভ করা হয়নি।</p>';
+      return;
+    }
+    container.innerHTML = list.map(item => {
+      const phoneMatch = item.shop.match(/01[3-9]\d{8}/);
+      const callLink = phoneMatch ? `<a href="tel:${phoneMatch[0]}" class="call-btn">📞 কল করুন (${phoneMatch[0]})</a>` : '';
+      return `
+        <div class="vault-item">
+          <div class="vault-top">
+            <div>
+              <span class="badge">${item.type}</span>
+              <div style="font-weight:bold;font-size:15px;color:#0f172a;">${item.model}</div>
+            </div>
+            <button class="del-btn" onclick="deleteVault(${item.id})">🗑️</button>
+          </div>
+          <div style="font-size:13px;color:#334155;margin-top:6px;">
+            📅 কেনা: <b>${item.buyDate || 'দেওয়া হয়নি'}</b> | ⏳ মেয়াদ শেষ: <b style="color:#dc2626;">${item.expDate || 'দেওয়া হয়নি'}</b>
+          </div>
+          ${item.shop ? `<div style="font-size:13px;color:#475569;margin-top:4px;">🏪 দোকান: ${item.shop}</div>` : ''}
+          ${item.notes ? `<div style="font-size:12px;color:#64748b;margin-top:4px;">📝 নোট: ${item.notes}</div>` : ''}
+          ${callLink}
+        </div>
+      `;
+    }).join('');
+  }
+  renderVault();
+</script>
+</body>
+</html>

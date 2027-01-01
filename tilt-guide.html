@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>প্যানেল অ্যাঙ্গেল ও কম্পাস গাইড</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body { background: #f1f5f9; color: #1e293b; padding-bottom: 30px; }
+  .header { background: #0f172a; color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .back-btn { background: #1e293b; color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+  .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; margin-bottom: 12px; }
+  .angle-display {
+    background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b;
+    border-radius: 12px; padding: 16px; text-align: center;
+  }
+  .angle-num { font-size: 36px; font-weight: 800; color: #b45309; }
+  .visual-roof { height: 90px; display: flex; align-items: flex-end; justify-content: center; margin: 14px 0; border-bottom: 4px solid #475569; }
+  .panel-bar {
+    width: 140px; height: 10px; background: #1d4ed8; border-radius: 4px;
+    transform-origin: left bottom; transition: transform 0.4s; box-shadow: 0 2px 6px rgba(29,78,216,0.4);
+  }
+  ul { padding-left: 18px; font-size: 13px; line-height: 1.7; color: #334155; }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="solar.html" class="back-btn">← সোলার হাব</a>
+  <h2 style="font-size:16px;">📐 প্যানেল অ্যাঙ্গেল ও কম্পাস গাইড</h2>
+</div>
+<div class="container">
+  <div class="card">
+    <label>ঋতু বা সময় নির্বাচন করুন (বাংলাদেশ লোকেশন):</label>
+    <select id="seasonSelect" onchange="updateAngle()">
+      <option value="year">সারা বছর স্থায়ী সেটআপ (Fixed Tilt)</option>
+      <option value="summer">গ্রীষ্মকাল (মার্চ - মে)</option>
+      <option value="monsoon">বর্ষাকাল (জুন - সেপ্টেম্বর)</option>
+      <option value="winter">শীতকাল (নভেম্বর - ফেব্রুয়ারি)</option>
+    </select>
+
+    <div class="angle-display">
+      <div style="font-size:12px; color:#92400e; font-weight:600;">প্রস্তাবিত কাত কোণ (Tilt Angle)</div>
+      <div class="angle-num" id="angleVal">২৩° দক্ষিণমুখী</div>
+      <div class="visual-roof">
+        <div class="panel-bar" id="panelBar" style="transform: rotate(-23deg);"></div>
+      </div>
+      <p id="angleNote" style="font-size:12px; color:#78350f;">সারা বছর সমানভাবে সর্বোচ্চ বিদ্যুৎ পেতে ২৩° কোণে সরাসরি দক্ষিণ দিকে মুখ করে বসান।</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:15px; margin-bottom:8px;">🧭 প্যানেল বসানোর জরুরি নিয়মাবলি:</h3>
+    <ul>
+      <li><strong>দিক নির্ণয়:</strong> বাংলাদেশের জন্য প্যানেল সবসময় <strong>সরাসরি দক্ষিণ (South)</strong> দিকে মুখ করে বসাতে হবে।</li>
+      <li><strong>ছায়া মুক্ত স্থান:</strong> সকাল ৮টা থেকে বিকেল ৪টা পর্যন্ত প্যানেলের ওপর যেন কোনো গাছ বা বিল্ডিংয়ের ছায়া না পড়ে।</li>
+      <li><strong>বাতাস চলাচল:</strong> টিনের চাল বা ছাদ থেকে অন্তত ৪–৬ ইঞ্চি উঁচুতে ফ্রেম করে বসান যাতে নিচ দিয়ে বাতাস চলাচল করে প্যানেল ঠান্ডা রাখে।</li>
+      <li><strong>ময়লা পরিষ্কার:</strong> বর্ষাকালে অন্তত ১৫° কোণ রাখলে বৃষ্টির পানিতে ধুলাবালি নিজে থেকেই ধুয়ে যাবে।</li>
+    </ul>
+  </div>
+</div>
+<script>
+  function updateAngle() {
+    const s = document.getElementById('seasonSelect').value;
+    const val = document.getElementById('angleVal');
+    const note = document.getElementById('angleNote');
+    const bar = document.getElementById('panelBar');
+    if (s === 'year') {
+      val.innerText = '২৩° দক্ষিণমুখী';
+      bar.style.transform = 'rotate(-23deg)';
+      note.innerText = 'সারা বছর সমানভাবে সর্বোচ্চ বিদ্যুৎ পেতে ২৩° কোণে সরাসরি দক্ষিণ দিকে মুখ করে বসান।';
+    } else if (s === 'summer') {
+      val.innerText = '১০° - ১৫° দক্ষিণমুখী';
+      bar.style.transform = 'rotate(-12deg)';
+      note.innerText = 'গ্রীষ্মে সূর্য ঠিক মাথার ওপরে থাকে, তাই প্যানেল কম কাত করে রাখলে বেশি রোদ পাওয়া যায়।';
+    } else if (s === 'monsoon') {
+      val.innerText = '১৫° - ১৮° দক্ষিণমুখী';
+      bar.style.transform = 'rotate(-16deg)';
+      note.innerText = 'মেঘলা আকাশের ছড়ানো আলো ধরতে এবং বৃষ্টির পানি গড়িয়ে পড়তে ১৫°–১৮° আদর্শ।';
+    } else {
+      val.innerText = '৩৫° - ৪০° দক্ষিণমুখী';
+      bar.style.transform = 'rotate(-37deg)';
+      note.innerText = 'শীতকালে সূর্য দক্ষিণ আকাশে হেলে থাকে, তাই প্যানেল বেশি খাড়া (৩৫°–৪০°) করলে সর্বোচ্চ চার্জ হয়।';
+    }
+  }
+</script>
+</body>
+</html>
