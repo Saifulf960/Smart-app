@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ছাদের জায়গা ও স্ট্রাকচার প্ল্যানার</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f0f4f8; color: #1e293b; padding-bottom: 40px; }
+  .topbar { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .topbar h2 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .back-btn { background: rgba(255,255,255,0.18); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .container { max-width: 600px; margin: 14px auto; padding: 0 12px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .card h3 { font-size: 16px; color: #0f172a; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin: 10px 0 5px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 14px; background: #f8fafc; }
+  input:focus, select:focus { outline: none; border-color: #2563eb; background: #fff; }
+  .btn { width: 100%; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; margin-top: 14px; cursor: pointer; }
+  .result-box { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 10px; padding: 14px; margin-top: 14px; display: none; }
+  .result-box h4 { color: #1e40af; font-size: 15px; margin-bottom: 8px; }
+  .result-item { font-size: 14px; margin: 6px 0; line-height: 1.5; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-yellow { background: #fef9c3; color: #854d0e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .info-note { background: #f8fafc; border-left: 4px solid #3b82f6; padding: 10px 12px; font-size: 13px; color: #334155; border-radius: 6px; margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h2>☀️ ছাদের জায়গা ও মাপ</h2>
+  <a href="solar.html" class="back-btn">⬅ সোলার হাব</a>
+</div>
+<div class="container">
+
+  <div class="card">
+    <h3>প্যানেল বসানোর জায়গা ও ছায়া দূরত্ব ক্যালকুলেটর</h3>
+    <label>মোট প্যানেলের সংখ্যা (টি)</label>
+    <input type="number" id="pCount" value="4" min="1">
+    <label>প্রতিটি প্যানেলের সাইজ (ওয়াট অনুযায়ী)</label>
+    <select id="pSize">
+      <option value="7.5x3.7">৫৫০W – ৫৮০W প্যানেল (প্রায় ৭.৫ ফুট × ৩.৭ ফুট)</option>
+      <option value="7.8x4.3" selected>৬৫০W – ৭২০W প্যানেল (প্রায় ৭.৮ ফুট × ৪.৩ ফুট)</option>
+      <option value="6.5x3.3">৪০০W – ৪৫০W প্যানেল (প্রায় ৬.৫ ফুট × ৩.৩ ফুট)</option>
+    </select>
+    <label>বসানোর ধরন</label>
+    <select id="mountType">
+      <option value="1.35">দক্ষিণমুখী কাত স্ট্রাকচার (ছায়া এড়াতে অতিরিক্ত ফাঁকা জায়গাসহ)</option>
+      <option value="1.10">টিনের চালের সমান্তরালে (ফ্ল্যাট মাউন্টিং)</option>
+    </select>
+    <button class="btn" onclick="calcRoof()">প্রয়োজনীয় জায়গা হিসাব করুন</button>
+    <div class="result-box" id="roofRes"></div>
+  </div>
+<script>
+function calcRoof() {{
+  const cnt = parseInt(document.getElementById('pCount').value) || 4;
+  const sz = document.getElementById('pSize').value.split('x');
+  const len = parseFloat(sz[0]);
+  const wid = parseFloat(sz[1]);
+  const factor = parseFloat(document.getElementById('mountType').value);
+
+  const singleArea = len * wid;
+  const netArea = singleArea * cnt;
+  const totalRoofArea = netArea * factor;
+  const rowGap = (len * 0.45).toFixed(1);
+
+  const box = document.getElementById('roofRes');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <h4>📐 ছাদ ও স্ট্রাকচারের মাপ</h4>
+    <div class="result-item">• শুধু প্যানেলের ক্ষেত্রফল: <b>${{netArea.toFixed(1)}} বর্গফুট (Sq. Ft)</b></div>
+    <div class="result-item">• হাঁটার পথ ও ফাঁকাসহ মোট ছাদ লাগবে: <b>${{totalRoofArea.toFixed(1)}} বর্গফুট</b></div>
+    <div class="result-item">• দুই সারির মাঝে ছায়া এড়াতে ফাঁকা রাখুন: <b>কমপক্ষে ${{rowGap}} ফুট</b></div>
+  `;
+}}
+</script>
+
+</div>
+</body>
+</html>

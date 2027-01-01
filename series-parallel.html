@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>সিরিজ ও প্যারালাল কানেকশন গাইড</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f0f4f8; color: #1e293b; padding-bottom: 40px; }
+  .topbar { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .topbar h2 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .back-btn { background: rgba(255,255,255,0.18); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .container { max-width: 600px; margin: 14px auto; padding: 0 12px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .card h3 { font-size: 16px; color: #0f172a; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin: 10px 0 5px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 14px; background: #f8fafc; }
+  input:focus, select:focus { outline: none; border-color: #2563eb; background: #fff; }
+  .btn { width: 100%; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; margin-top: 14px; cursor: pointer; }
+  .result-box { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 10px; padding: 14px; margin-top: 14px; display: none; }
+  .result-box h4 { color: #1e40af; font-size: 15px; margin-bottom: 8px; }
+  .result-item { font-size: 14px; margin: 6px 0; line-height: 1.5; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-yellow { background: #fef9c3; color: #854d0e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .info-note { background: #f8fafc; border-left: 4px solid #3b82f6; padding: 10px 12px; font-size: 13px; color: #334155; border-radius: 6px; margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h2>🔄 সিরিজ ও প্যারালাল গাইড</h2>
+  <a href="solar.html" class="back-btn">⬅ সোলার হাব</a>
+</div>
+<div class="container">
+
+  <div class="card">
+    <h3>ইনভার্টার নিরাপদ রেখে প্যানেল কানেকশন হিসাব</h3>
+    <label>ইনভার্টারের সর্বোচ্চ PV ভোল্টেজ (Max Voc)</label>
+    <input type="number" id="invVoc" value="450" placeholder="যেমন: 450 বা 500">
+    <label>একটি প্যানেলের ওপেন সার্কিট ভোল্টেজ (Voc)</label>
+    <input type="number" id="panVoc" value="49.5" step="0.1">
+    <label>একটি প্যানেলের শর্ট সার্কিট কারেন্ট (Isc - Amp)</label>
+    <input type="number" id="panIsc" value="18.2" step="0.1">
+    <label>মোট প্যানেলের সংখ্যা (টি)</label>
+    <input type="number" id="totPan" value="4" min="1">
+    <button class="btn" onclick="calcSP()">নিরাপদ কানেকশন যাচাই করুন</button>
+    <div class="result-box" id="spRes"></div>
+  </div>
+  <div class="card">
+    <h3>সহজ নিয়ম</h3>
+    <div class="info-note">
+      • <b>সিরিজ (Series):</b> এক প্যানেলের (+) অন্যটির (-)-এর সাথে যুক্ত হয়। এতে <b>ভোল্টেজ বাড়ে</b>, অ্যাম্পিয়ার একই থাকে।<br>
+      • <b>প্যারালাল (Parallel):</b> সব (+) একসাথে এবং সব (-) একসাথে যুক্ত হয়। এতে <b>অ্যাম্পিয়ার বাড়ে</b>, ভোল্টেজ একই থাকে।<br>
+      • শীতকালে ভোল্টেজ ১০–১২% বেড়ে যায়, তাই ইনভার্টারের Max Voc-এর চেয়ে অন্তত ১৫% কম ভোল্টেজ রাখা নিরাপদ।
+    </div>
+  </div>
+<script>
+function calcSP() {{
+  const invV = parseFloat(document.getElementById('invVoc').value) || 450;
+  const pV = parseFloat(document.getElementById('panVoc').value) || 49.5;
+  const pI = parseFloat(document.getElementById('panIsc').value) || 18;
+  const n = parseInt(document.getElementById('totPan').value) || 4;
+
+  // Safe max panels in 1 series string (with 12% cold weather margin)
+  const coldVoc = pV * 1.12;
+  const maxSeries = Math.floor(invV / coldVoc);
+  const seriesV = (n * pV).toFixed(1);
+  const seriesColdV = (n * coldVoc).toFixed(1);
+
+  let advice = "";
+  if (n <= maxSeries && (n * pV) >= 120) {{
+    advice = `<span class="badge badge-green">সবগুলো (${{n}}টি) প্যানেল সিরিজে (Series) লাগানো একদম নিরাপদ</span>`;
+  }} else if (n > maxSeries) {{
+    advice = `<span class="badge badge-red">সবগুলো সিরিজে দেবেন না! ভোল্টেজ ${{seriesColdV}}V হয়ে ইনভার্টার পুড়ে যেতে পারে।</span><br>সর্বোচ্চ <b>${{maxSeries}}টি</b> করে সিরিজে দিয়ে প্যারালাল করুন।`;
+  }} else {{
+    advice = `<span class="badge badge-yellow">ভোল্টেজ কম (${{seriesV}}V), হাই-ভোল্টেজ MPPT চালু হতে অন্তত ৩–৪টি প্যানেল সিরিজে দিন।</span>`;
+  }}
+
+  const box = document.getElementById('spRes');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <h4>⚡ কানেকশন বিশ্লেষণ</h4>
+    <div class="result-item">• এক স্ট্রিংয়ে সর্বোচ্চ নিরাপদ প্যানেল: <b>${{maxSeries}}টি</b></div>
+    <div class="result-item">• সবগুলো সিরিজে দিলে ভোল্টেজ: <b>${{seriesV}}V</b> (শীতকালে <b>${{seriesColdV}}V</b>)</div>
+    <div class="result-item">• এক স্ট্রিংয়ে কারেন্ট (Isc): <b>${{pI}} Amp</b></div>
+    <div class="result-item" style="margin-top:8px;">${{advice}}</div>
+  `;
+}}
+</script>
+
+</div>
+</body>
+</html>
