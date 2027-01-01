@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>মসলা ও ডাল ফসল - Smart Life</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+  body{background:#fff7ed;color:#1e293b;padding-bottom:35px}
+  .topbar{background:linear-gradient(135deg,#9a3412,#ea580c);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,0.15)}
+  .back-btn{background:rgba(255,255,255,0.2);color:#fff;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px}
+
+  /* 3D Spice & Pulse Hero Scene */
+  .hero-3d{position:relative;height:210px;background:linear-gradient(180deg,#fb923c 0%,#fed7aa 55%,#92400e 56%,#451a03 100%);overflow:hidden;perspective:850px;border-bottom:4px solid #78350f}
+  .sun-glow{position:absolute;top:16px;left:24px;width:52px;height:52px;background:radial-gradient(circle,#fffbeb,#f97316);border-radius:50%;box-shadow:0 0 35px #fdba74;animation:glowPulse 3.5s infinite alternate}
+  .field-3d{position:absolute;bottom:0;left:-10%;width:120%;height:96px;transform:rotateX(42deg);background:repeating-linear-gradient(0deg,#78350f 0px,#92400e 16px,#b45309 32px);box-shadow:inset 0 12px 24px rgba(0,0,0,0.45)}
+  .spice-items{position:absolute;bottom:24px;width:100%;display:flex;justify-content:space-around;font-size:32px;filter:drop-shadow(0 10px 6px rgba(0,0,0,0.5));animation:float3D 2.8s ease-in-out infinite alternate}
+  .spice-items.front{bottom:4px;font-size:36px;animation-delay:0.9s}
+  .hero-overlay{position:absolute;top:14px;right:12px;max-width:68%;background:rgba(67,20,7,0.82);backdrop-filter:blur(4px);color:#fff;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.25);text-align:right}
+  .hero-overlay h2{font-size:15px;color:#fed7aa}
+  .hero-overlay p{font-size:11.5px;opacity:0.95}
+
+  @keyframes glowPulse{0%{transform:scale(1)}100%{transform:scale(1.15)}}
+  @keyframes float3D{0%{transform:translateY(0) rotateY(-12deg)}100%{transform:translateY(-6px) rotateY(12deg)}}
+
+  .container{max-width:650px;margin:0 auto;padding:14px}
+  .card{background:#fff;border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,0.06);border:1px solid #ffedd5}
+  .card h3{color:#9a3412;font-size:16px;margin-bottom:10px;border-bottom:2px solid #fed7aa;padding-bottom:6px}
+  .crop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .crop-box{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:10px;cursor:pointer;transition:0.2s}
+  .crop-box.active{background:#ea580c;color:#fff;border-color:#9a3412;transform:translateY(-2px)}
+  .crop-box h4{font-size:14px;margin-bottom:3px}
+  .crop-box span{font-size:11.5px;opacity:0.9}
+  .detail-panel{background:#fefce8;border-left:4px solid #ea580c;padding:12px;border-radius:10px;margin-top:12px;font-size:13.5px;line-height:1.6}
+  .calc-row{display:flex;gap:8px;margin-bottom:10px}
+  input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+  .btn{width:100%;padding:11px;background:#ea580c;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="krishi.html" class="back-btn">← কৃষি হাব</a>
+  <span style="font-weight:700;font-size:16px">🌶️ মসলা ও ডাল ফসল</span>
+  <span style="font-size:12px;background:#9a3412;padding:4px 8px;border-radius:6px">3D গাইড</span>
+</div>
+
+<div class="hero-3d">
+  <div class="sun-glow"></div>
+  <div class="field-3d"></div>
+  <div class="spice-items">🧅 🧄 🌶️ 🫚 🫛</div>
+  <div class="spice-items front">🌶️ 🧅 🫘 🧄 🌿</div>
+  <div class="hero-overlay">
+    <h2>লাভজনক মসলা ও ডাল চাষ</h2>
+    <p>পেঁয়াজ, রসুন, মরিচ, আদা, হলুদ ও মসুর-মুগ ডালের গাইড</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h3>📋 ফসলে ক্লিক করে বিস্তারিত চাষ পদ্ধতি দেখুন</h3>
+    <div class="crop-grid" id="cropGrid"></div>
+    <div id="cropDetail" class="detail-panel"></div>
+  </div>
+
+  <div class="card">
+    <h3>🧮 মসলা ও ডাল বীজ-সার ক্যালকুলেটর</h3>
+    <div class="calc-row">
+      <input type="number" id="mLand" value="14" placeholder="জমির পরিমাণ">
+      <select id="mUnit">
+        <option value="shotangsho">শতাংশ</option>
+        <option value="bigha">বিঘা (৩৩ শতাংশ)</option>
+      </select>
+    </div>
+    <select id="mCrop" style="margin-bottom:10px">
+      <option value="onion">পেঁয়াজ (কন্দ/চারা)</option>
+      <option value="garlic">রসুন</option>
+      <option value="chili">কাঁচা মরিচ</option>
+      <option value="lentil">মসুর ডাল</option>
+      <option value="mung">মুগ ডাল</option>
+    </select>
+    <button class="btn" onclick="calcMoshla()">হিসাব দেখুন</button>
+    <div id="mRes" class="detail-panel" style="display:none;margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+const crops = [
+  {id:'onion', icon:'🧅', name:'পেঁয়াজ (তাহেরপুরী/বারি-১)', sub:'রবি ও গ্রীষ্মকালীন', seed:0.035, yield:0.45, info:'<strong>উপযুক্ত সময়:</strong> অক্টোবর–ডিসেম্বর (রবি) এবং মার্চ–এপ্রিল (গ্রীষ্মকালীন)।<br><strong>মাটি ও পরিচর্যা:</strong> বেলে দোআঁশ ও পলি দোআঁশ মাটি সেরা। জলাবদ্ধতা একদম সহ্য করতে পারে না। থ্রিপস পোকা দমনে ইমিডাক্লোপ্রিড গ্রুপের ওষুধ স্প্রে করতে হয়।'},
+  {id:'garlic', icon:'🧄', name:'রসুন (বারি রসুন-১, ২)', sub:'শীতকালীন অর্থকরী', seed:1.8, yield:0.32, info:'<strong>উপযুক্ত সময়:</strong> অক্টোবর–নভেম্বর মাসে বিনা চাষে বা হালকা চাষে রসুনের কোয়া রোপণ করতে হয়।<br><strong>বিশেষ টিপস:</strong> রোপণের পর ধানের খড় বা কচুরিপানা দিয়ে মালচিং দিলে মাটির রস ধরে থাকে ও ফলন দ্বিগুণ হয়।'},
+  {id:'chili', icon:'🌶️', name:'মরিচ (বগুড়া/বারি মরিচ-২)', sub:'বারোমাসি ও রবি', seed:0.004, yield:0.35, info:'<strong>উপযুক্ত সময়:</strong> রবি মৌসুমে সেপ্টেম্বর–অক্টোবর এবং খরিফ মৌসুমে ফেব্রুয়ারি–মার্চ।<br><strong>রোগবালাই:</strong> পাতা কোঁকড়ানো ভাইরাস দমনে সাদা মাছি নিয়ন্ত্রণ রাখতে হবে এবং জমিতে পানি জমতে দেওয়া যাবে না।'},
+  {id:'ginger', icon:'🫚', name:'আদা ও হলুদ', sub:'ছায়াযুক্ত ও উঁচু জমি', seed:4.5, yield:0.65, info:'<strong>উপযুক্ত সময়:</strong> এপ্রিল–মে মাস (বৈশাখ-জ্যৈষ্ঠ)। ফল বাগানের ছায়াযুক্ত জায়গায় দারুণ হয়।<br><strong>পরিচর্যা:</strong> কন্দ পচা রোগ এড়াতে বীজ শোধন করে উঁচু বেডে রোপণ করতে হবে।'},
+  {id:'lentil', icon:'🫘', name:'মসুর ডাল (বারি মসুর-৬, ৮)', sub:'কম খরচে লাভজনক', seed:0.15, yield:0.065, info:'<strong>উপযুক্ত সময়:</strong> অক্টোবর শেষ থেকে নভেম্বর মাঝামাঝি।<br><strong>সুবিধা:</strong> ইউরিয়া সার খুব সামান্য লাগে, কারণ ডাল জাতীয় ফসল বাতাস থেকে নিজেই নাইট্রোজেন সংগ্রহ করে।'},
+  {id:'mung', icon:'🫛', name:'মুগ ডাল (বারি মুগ-৬)', sub:'মাত্র ৬০-৬৫ দিনে ফসল', seed:0.12, yield:0.06, info:'<strong>উপযুক্ত সময়:</strong> ফেব্রুয়ারি–মার্চ (বোরো বা রবি ফসল কাটার পর পতিত জমিতে)।<br><strong>সুবিধা:</strong> অল্প সময়ে ফসল ওঠে এবং গাছ মাটিতে মিশিয়ে দিলে জমির উর্বরতা বহুগুণ বাড়ে।'}
+];
+
+function renderGrid(){
+  document.getElementById('cropGrid').innerHTML = crops.map((c,i)=>`
+    <div class="crop-box ${i===0?'active':''}" onclick="selectCrop(${i},this)">
+      <h4>${c.icon} ${c.name}</h4>
+      <span>${c.sub}</span>
+    </div>
+  `).join('');
+  document.getElementById('cropDetail').innerHTML = `<strong>${crops[0].icon} ${crops[0].name}:</strong><br>${crops[0].info}`;
+}
+
+function selectCrop(idx, el){
+  document.querySelectorAll('.crop-box').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  let c = crops[idx];
+  document.getElementById('cropDetail').innerHTML = `<strong>${c.icon} ${c.name}:</strong><br>${c.info}`;
+}
+renderGrid();
+
+function calcMoshla(){
+  let val = parseFloat(document.getElementById('mLand').value) || 0;
+  let unit = document.getElementById('mUnit').value;
+  let type = document.getElementById('mCrop').value;
+  let dec = unit==='bigha' ? val*33 : val;
+  let item = crops.find(x=>x.id===type);
+  let res = document.getElementById('mRes');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <strong>📊 ${dec.toFixed(1)} শতাংশ জমিতে ${item.name}-এর হিসাব:</strong><br>
+    • <strong>বীজ/কন্দ প্রয়োজন:</strong> ${(dec*item.seed).toFixed(2)} কেজি<br>
+    • <strong>সম্ভাব্য ফলন:</strong> প্রায় ${(dec*item.yield).toFixed(1)} মণ<br>
+    • <strong>পরামর্শ:</strong> জমি তৈরির সময় পর্যাপ্ত জৈব সার ও বোরন সার প্রয়োগ করলে গুণগত মান ভালো থাকে।
+  `;
+}
+</script>
+</body>
+</html>

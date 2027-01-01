@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ধান চাষ ও জাত - Smart Life</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+  body{background:#f0fdf4;color:#1e293b;padding-bottom:35px}
+  .topbar{background:linear-gradient(135deg,#065f46,#059669);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,0.15)}
+  .back-btn{background:rgba(255,255,255,0.2);color:#fff;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px}
+  
+  /* 3D Hero Scene for Paddy Field */
+  .hero-3d{position:relative;height:210px;background:linear-gradient(180deg,#0284c7 0%,#38bdf8 45%,#fde047 65%,#65a30d 66%,#166534 100%);overflow:hidden;perspective:800px;border-bottom:4px solid #14532d}
+  .sun-3d{position:absolute;top:18px;right:25px;width:54px;height:54px;background:radial-gradient(circle,#fef08a,#f59e0b);border-radius:50%;box-shadow:0 0 35px #fde047,0 0 60px #f59e0b;animation:sunPulse 4s infinite alternate}
+  .cloud-3d{position:absolute;background:rgba(255,255,255,0.92);border-radius:50px;box-shadow:0 8px 15px rgba(0,0,0,0.12);animation:cloudMove 22s linear infinite}
+  .c1{width:85px;height:28px;top:25px;left:-90px}
+  .c2{width:65px;height:22px;top:52px;left:-140px;animation-duration:28s;animation-delay:5s}
+  .bird-3d{position:absolute;top:40px;left:-40px;font-size:18px;animation:birdFly 14s linear infinite}
+  .paddy-plane{position:absolute;bottom:0;left:-10%;width:120%;height:95px;transform:rotateX(38deg);transform-style:preserve-3d;background:repeating-linear-gradient(90deg,#4d7c0f 0px,#65a30d 18px,#84cc16 36px);box-shadow:inset 0 15px 25px rgba(0,0,0,0.3)}
+  .stalk-row{position:absolute;bottom:18px;width:100%;display:flex;justify-content:space-around;font-size:28px;filter:drop-shadow(0 8px 6px rgba(0,0,0,0.4));animation:windSway 3s ease-in-out infinite alternate}
+  .stalk-row.front{bottom:4px;font-size:34px;animation-delay:0.8s}
+  .hero-overlay{position:absolute;bottom:10px;left:12px;background:rgba(6,78,59,0.82);backdrop-filter:blur(4px);color:#fff;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.25)}
+  .hero-overlay h2{font-size:16px;color:#fde047}
+  .hero-overlay p{font-size:12px;opacity:0.95}
+
+  @keyframes sunPulse{0%{transform:scale(1) rotate(0deg)}100%{transform:scale(1.12) rotate(25deg)}}
+  @keyframes cloudMove{0%{transform:translateX(0)}100%{transform:translateX(520px)}}
+  @keyframes birdFly{0%{transform:translate(0,0) scale(0.8)}50%{transform:translate(220px,-15px) scale(1.1)}100%{transform:translate(480px,5px) scale(0.8)}}
+  @keyframes windSway{0%{transform:skewX(-8deg) translateY(0)}100%{transform:skewX(10deg) translateY(-2px)}}
+
+  .container{max-width:650px;margin:0 auto;padding:14px}
+  .card{background:#fff;border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,0.06);border:1px solid #dcfce7}
+  .card h3{color:#065f46;font-size:16px;margin-bottom:10px;border-bottom:2px solid #bbf7d0;padding-bottom:6px}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tab{flex:1;padding:9px;border:none;border-radius:10px;background:#dcfce7;color:#065f46;font-weight:700;cursor:pointer;font-size:13px}
+  .tab.active{background:#059669;color:#fff;box-shadow:0 3px 8px rgba(5,150,105,0.3)}
+  .variety{background:#f8fafc;border-left:4px solid #10b981;padding:10px 12px;border-radius:8px;margin-bottom:10px}
+  .variety h4{color:#047857;font-size:15px;margin-bottom:4px}
+  .variety p{font-size:13px;line-height:1.5;color:#334155}
+  .badge{display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;margin-right:5px;margin-top:4px}
+  .calc-row{display:flex;gap:8px;margin-bottom:10px}
+  input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+  .btn{width:100%;padding:11px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+  .res-box{background:#ecfdf5;border:1px dashed #10b981;padding:12px;border-radius:10px;margin-top:10px;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="krishi.html" class="back-btn">← কৃষি হাব</a>
+  <span style="font-weight:700;font-size:16px">🌾 ধান চাষ ও জাত</span>
+  <span style="font-size:12px;background:#047857;padding:4px 8px;border-radius:6px">3D গাইড</span>
+</div>
+
+<div class="hero-3d">
+  <div class="sun-3d"></div>
+  <div class="cloud-3d c1"></div>
+  <div class="cloud-3d c2"></div>
+  <div class="bird-3d">🕊️ 🕊️</div>
+  <div class="paddy-plane"></div>
+  <div class="stalk-row">🌾 🌾 🌾 🌾 🌾 🌾 🌾</div>
+  <div class="stalk-row front">🌾 🌾 🌾 🌾 🌾 🌾</div>
+  <div class="hero-overlay">
+    <h2>বাংলাদেশের প্রধান ধান ও আধুনিক জাত</h2>
+    <p>বোরো, আমন ও আউশ ধানের জীবনকাল, ফলন ও সার হিসাব</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h3>🌱 মৌসুম অনুযায়ী ধানের জনপ্রিয় জাত</h3>
+    <div class="tabs">
+      <button class="tab active" onclick="showSeason('boro',this)">বোরো মৌসুম</button>
+      <button class="tab" onclick="showSeason('aman',this)">আমন মৌসুম</button>
+      <button class="tab" onclick="showSeason('aush',this)">আউশ মৌসুম</button>
+    </div>
+    <div id="seasonList"></div>
+  </div>
+
+  <div class="card">
+    <h3>🧮 ধানের জমি, বীজ ও সার ক্যালকুলেটর</h3>
+    <div class="calc-row">
+      <input type="number" id="landSize" value="14" placeholder="জমির পরিমাণ">
+      <select id="landUnit">
+        <option value="shotangsho">শতাংশ (Decimal)</option>
+        <option value="bigha">বিঘা (৩৩ শতাংশ)</option>
+        <option value="katha">কাঠা (১.৬৫ শতাংশ)</option>
+      </select>
+    </div>
+    <select id="paddyType" style="margin-bottom:10px">
+      <option value="boro">বোরো ধান (উফশী/হাইব্রিড)</option>
+      <option value="aman">রোপা আমন ধান</option>
+      <option value="aush">আউশ ধান</option>
+    </select>
+    <button class="btn" onclick="calcPaddy()">হিসাব বের করুন</button>
+    <div id="paddyResult" class="res-box" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <h3>🧪 ইউরিয়া সার প্রয়োগের ৩ কিস্তি নিয়ম</h3>
+    <div class="variety">
+      <h4>১ম কিস্তি (চারা রোপণের ১৫-২০ দিন পর)</h4>
+      <p>মোট ইউরিয়া সারের এক-তৃতীয়াংশ জমিতে ছিটিয়ে দিতে হবে। এসময় আগাছা পরিষ্কার রাখা জরুরি।</p>
+    </div>
+    <div class="variety">
+      <h4>২য় কিস্তি (রোপণের ৩০-৩৫ দিন পর — কুশি ছাড়ার সময়)</h4>
+      <p>দ্বিতীয় এক-তৃতীয়াংশ ইউরিয়া প্রয়োগ করতে হবে। এতে ধানের কুশি বেশি হয়।</p>
+    </div>
+    <div class="variety">
+      <h4>৩য় কিস্তি (রোপণের ৪৫-৫০ দিন পর — কাইচ থোড় আসার আগে)</h4>
+      <p>বাকি ইউরিয়া ও প্রয়োজনে এমওপি সার উপরিপ্রয়োগ করলে ধানের দানা পুষ্ট হয়।</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const data = {
+  boro: [
+    {name:'ব্রি ধান২৮ ও ব্রি ধান২৯', desc:'বোরো মৌসুমের অত্যন্ত জনপ্রিয় জাত। ভাত ঝরঝরে ও সুস্বাদু। ব্লাস্ট রোগ প্রতিরোধে আগাম ছত্রাকনাশক স্প্রে করা ভালো।', time:'১৪০-১৬০ দিন', yield:'২২-২৮ মণ/বিঘা'},
+    {name:'ব্রি ধান৮৯ ও ব্রি ধান৯২', desc:'আধুনিক উচ্চফলনশীল জাত। গাছ শক্ত হওয়ায় ঝড়ে হেলে পড়ে না এবং ফলন অনেক বেশি।', time:'১৫৫-১৬০ দিন', yield:'২৮-৩২ মণ/বিঘা'},
+    {name:'হাইব্রিড ধান (এসএল-৮এইচ, হীরা)', desc:'কম সময়ে সর্বোচ্চ ফলন দেয়। তবে প্রতি বছর নতুন বীজ কিনে চাষ করতে হয়।', time:'১৪০-১৪৫ দিন', yield:'৩০-৩৫ মণ/বিঘা'}
+  ],
+  aman: [
+    {name:'ব্রি ধান৪৯ ও ব্রি ধান৮৭', desc:'রোপা আমনের সেরা জাত। আগাম পাকে বলে এরপর আলু বা সরিষা চাষ করা সহজ হয়।', time:'১২৭-১৩৫ দিন', yield:'২০-২৪ মণ/বিঘা'},
+    {name:'ব্রি ধান৫১ ও ব্রি ধান৫২ (বন্যা সহনশীল)', desc:'জমিতে ১০-১৫ দিন বন্যার পানিতে ডুবে থাকলেও এই ধান নষ্ট হয় না।', time:'১৪০-১৪৫ দিন', yield:'১৮-২২ মণ/বিঘা'},
+    {name:'স্বর্ণা ও পাইজাম', desc:'নিচু ও মাঝারি জমিতে চাষের উপযোগী। চাল চিকন ও বাজারে চাহিদা বেশি।', time:'১৪০-১৫০ দিন', yield:'১৮-২১ মণ/বিঘা'}
+  ],
+  aush: [
+    {name:'ব্রি ধান৪৮ ও ব্রি ধান৮২', desc:'আউশ মৌসুমের খরা সহনশীল ও দ্রুত বর্ধনশীল জাত। সেচ খরচ অনেক কম লাগে।', time:'১০০-১১০ দিন', yield:'১৬-২০ মণ/বিঘা'},
+    {name:'ব্রি ধান৯৮', desc:'আউশ মৌসুমের নতুন উচ্চফলনশীল জাত, চাল লম্বা ও চিকন।', time:'১১২ দিন', yield:'১৮-২২ মণ/বিঘা'}
+  ]
+};
+
+function showSeason(key, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const box = document.getElementById('seasonList');
+  box.innerHTML = data[key].map(v=>`
+    <div class="variety">
+      <h4>${v.name}</h4>
+      <p>${v.desc}</p>
+      <span class="badge">⏱️ জীবনকাল: ${v.time}</span>
+      <span class="badge">🌾 ফলন: ${v.yield}</span>
+    </div>
+  `).join('');
+}
+showSeason('boro');
+
+function calcPaddy(){
+  let val = parseFloat(document.getElementById('landSize').value) || 0;
+  let unit = document.getElementById('landUnit').value;
+  let type = document.getElementById('paddyType').value;
+  let dec = unit==='bigha' ? val*33 : (unit==='katha' ? val*1.65 : val);
+  
+  let seedRate = type==='boro' ? 0.16 : 0.14; // kg per decimal
+  let ureaRate = type==='boro' ? 1.1 : 0.75;
+  let tspRate = type==='boro' ? 0.45 : 0.30;
+  let mopRate = type==='boro' ? 0.55 : 0.35;
+  let yieldRate = type==='boro' ? 0.80 : 0.62; // maund per decimal
+
+  let res = document.getElementById('paddyResult');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <strong>📊 ${dec.toFixed(1)} শতাংশ জমির আনুমানিক হিসাব:</strong><br>
+    • <strong>বীজ প্রয়োজন:</strong> ${(dec*seedRate).toFixed(2)} কেজি<br>
+    • <strong>ইউরিয়া সার:</strong> ${(dec*ureaRate).toFixed(1)} কেজি (৩ কিস্তিতে)<br>
+    • <strong>টিএসপি (TSP) সার:</strong> ${(dec*tspRate).toFixed(1)} কেজি (জমি তৈরিতে)<br>
+    • <strong>এমওপি (MoP) সার:</strong> ${(dec*mopRate).toFixed(1)} কেজি<br>
+    • <strong>সম্ভাব্য ফলন:</strong> প্রায় ${(dec*yieldRate).toFixed(1)} মণ ধান
+  `;
+}
+</script>
+</body>
+</html>
