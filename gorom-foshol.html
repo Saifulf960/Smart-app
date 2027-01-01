@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☀️ গ্রীষ্মকালীন ফসল গাইড - Smart Life</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: #fff7ed; color: #1e293b; padding-bottom: 40px; }
+  .topbar {
+    background: linear-gradient(135deg, #c2410c, #ea580c);
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .back-btn { background: rgba(255,255,255,0.2); color: white; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 14px; }
+  .topbar h1 { font-size: 17px; }
+
+  /* Heavy 3D Summer Farm Animation */
+  .summer-3d-stage {
+    position: relative;
+    height: 190px;
+    margin: 14px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f97316 0%, #fde047 48%, #65a30d 48%, #3f6212 100%);
+    box-shadow: 0 12px 26px rgba(194, 65, 12, 0.28);
+    perspective: 650px;
+  }
+  .blazing-sun {
+    position: absolute;
+    top: 14px;
+    right: 26px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff, #facc15, #ea580c);
+    box-shadow: 0 0 35px #fde047, 0 0 60px #f97316;
+    animation: sunSpin 8s linear infinite;
+  }
+  @keyframes sunSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.1); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  .heat-wave {
+    position: absolute;
+    top: 66px;
+    left: 0;
+    width: 100%;
+    height: 16px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.25) 0px, transparent 30px, rgba(255,255,255,0.25) 60px);
+    animation: waveMove 3s linear infinite;
+  }
+  @keyframes waveMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(60px); }
+  }
+  .trellis-3d {
+    position: absolute;
+    bottom: 0;
+    left: -10%;
+    width: 120%;
+    height: 95px;
+    background: repeating-linear-gradient(
+      90deg,
+      #365314 0px,
+      #4d7c0f 22px,
+      #854d0e 28px,
+      #4d7c0f 34px
+    );
+    transform: rotateX(48deg);
+    transform-origin: bottom;
+  }
+  .summer-crops-3d {
+    position: absolute;
+    bottom: 26px;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    font-size: 30px;
+    filter: drop-shadow(0 8px 5px rgba(0,0,0,0.4));
+    animation: summerSway 2.2s ease-in-out infinite alternate;
+  }
+  @keyframes summerSway {
+    0% { transform: rotate(-4deg) translateY(0); }
+    100% { transform: rotate(4deg) translateY(-4px); }
+  }
+  .stage-label {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    right: 12px;
+    background: rgba(124, 45, 18, 0.82);
+    color: #fff;
+    text-align: center;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .crop-card {
+    background: white;
+    margin: 12px 14px;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    border-left: 5px solid #ea580c;
+  }
+  .crop-head { display: flex; justify-content: space-between; align-items: center; }
+  .crop-head h3 { font-size: 16px; color: #9a3412; }
+  .crop-body { margin-top: 10px; font-size: 13.5px; line-height: 1.65; color: #334155; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="krishi.html" class="back-btn">← কৃষি হাব</a>
+  <h1>☀️ গ্রীষ্মকালীন ফসল গাইড</h1>
+  <span style="font-size:12px; background:#fed7aa; color:#9a3412; padding:3px 8px; border-radius:12px; font-weight:bold;">খরিফ মৌসুম</span>
+</div>
+
+<div class="summer-3d-stage">
+  <div class="blazing-sun"></div>
+  <div class="heat-wave"></div>
+  <div class="trellis-3d"></div>
+  <div class="summer-crops-3d">
+    <span>🥒</span><span>🍆</span><span>🌽</span><span>🎃</span><span>🍉</span>
+  </div>
+  <div class="stage-label">করলা, পটল, ঢেঁড়স, চিচিঙ্গা ও ভুট্টার ৩ডি চাষাবাদ গাইড</div>
+</div>
+
+<div class="crop-card">
+  <div class="crop-head"><h3>🥒 ১. করলা ও উচ্ছে</h3><span>ফাল্গুন - জ্যৈষ্ঠ</span></div>
+  <div class="crop-body">
+    • <b>জনপ্রিয় জাত:</b> টিয়া, গজ, বুলবুলি, বারি করলা-১ ও ২।<br>
+    • <b>মাচা তৈরি:</b> চারা গজানোর ১৫–২০ দিনের মধ্যে বাঁশ ও সুতা দিয়ে মজবুত মাচা তৈরি করলে ফলন দ্বিগুণ হয় এবং ফল পচে না।<br>
+    • <b>পোকা দমন:</b> ফলের মাছি পোকা দমনে প্রতি শতকে ২–৩টি সেক্স ফেরোমন ফাঁদ ব্যবহার করুন।
+  </div>
+</div>
+
+<div class="crop-card">
+  <div class="crop-head"><h3>🍆 ২. পটল, ঝিঙা ও চিচিঙ্গা</h3><span>মাঘ - বৈশাখ</span></div>
+  <div class="crop-body">
+    • <b>পটল রোপণ:</b> পটলের ক্ষেত্রে প্রতি ১০টি স্ত্রী গাছের সাথে ১টি পুরুষ গাছ রোপণ করা বাধ্যতামূলক (পরাগায়নের জন্য)।<br>
+    • <b>পানি নিষ্কাশন:</b> গ্রীষ্ম ও বর্ষায় হঠাৎ বৃষ্টি হলে জমিতে যাতে পানি জমে না থাকে সেজন্য নালা পরিষ্কার রাখুন।
+  </div>
+</div>
+
+<div class="crop-card">
+  <div class="crop-head"><h3>🌿 ৩. ঢেঁড়স ও ডাটা শাক</h3><span>ফাল্গুন - ভাদ্র</span></div>
+  <div class="crop-body">
+    • <b>জনপ্রিয় জাত:</b> বারি ঢেঁড়স-১, অ্যানামিকা, সবুজ সাথী।<br>
+    • <b>ফলন:</b> বীজ বপনের ৪২–৪৫ দিনের মধ্যে ফল তোলা শুরু হয় এবং একদিন পরপর কচি ঢেঁড়স সংগ্রহ করতে হয়।
+  </div>
+</div>
+
+<div class="crop-card">
+  <div class="crop-head"><h3>🌽 ৪. খরিফ ভুট্টা ও 🍉 তরমুজ</h3><span>ফাল্গুন - চৈত্র</span></div>
+  <div class="crop-body">
+    • <b>ভুট্টা জাত:</b> এনকে-৪০, সানশাইন, বারি হাইব্রিড ভুট্টা-৯ ও ১৬।<br>
+    • <b>তরমুজ জাত:</b> ড্রাগন, ব্ল্যাক জায়ান্ট, এশিয়ান-২। খরা মৌসুমে গাছের গোড়ায় মালচিং পেপার বা খড় বিছিয়ে দিলে মাটির রস ধরে রাখে।
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥦 শীতকালীন ফসল গাইড - Smart Life</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: #eff6ff; color: #1e293b; padding-bottom: 40px; }
+  .topbar {
+    background: linear-gradient(135deg, #0369a1, #0284c7);
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .back-btn { background: rgba(255,255,255,0.2); color: white; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 14px; }
+  .topbar h1 { font-size: 17px; }
+
+  /* Heavy 3D Winter Farm Animation */
+  .winter-3d-stage {
+    position: relative;
+    height: 190px;
+    margin: 14px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #0c4a6e 0%, #38bdf8 48%, #22c55e 48%, #15803d 100%);
+    box-shadow: 0 12px 26px rgba(3, 105, 161, 0.28);
+    perspective: 650px;
+  }
+  .winter-sun {
+    position: absolute;
+    top: 16px;
+    left: 24px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fffbeb, #fde047);
+    box-shadow: 0 0 30px #fef08a;
+  }
+  .mist-layer {
+    position: absolute;
+    top: 55px;
+    left: -50%;
+    width: 200%;
+    height: 36px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+    animation: mistDrift 10s linear infinite alternate;
+  }
+  @keyframes mistDrift {
+    0% { transform: translateX(-15%); }
+    100% { transform: translateX(15%); }
+  }
+  .dew-drop {
+    position: absolute;
+    color: #e0f2fe;
+    font-size: 14px;
+    animation: dewFall 4s linear infinite;
+  }
+  @keyframes dewFall {
+    0% { transform: translateY(-20px); opacity: 0; }
+    50% { opacity: 0.9; }
+    100% { transform: translateY(150px); opacity: 0; }
+  }
+  .ridge-3d {
+    position: absolute;
+    bottom: 0;
+    left: -10%;
+    width: 120%;
+    height: 95px;
+    background: repeating-linear-gradient(
+      90deg,
+      #14532d 0px,
+      #166534 24px,
+      #713f12 32px,
+      #166534 40px
+    );
+    transform: rotateX(50deg);
+    transform-origin: bottom;
+  }
+  .veg-3d-row {
+    position: absolute;
+    bottom: 26px;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    font-size: 30px;
+    filter: drop-shadow(0 8px 5px rgba(0,0,0,0.4));
+    animation: vegBounce 2.5s ease-in-out infinite alternate;
+  }
+  @keyframes vegBounce {
+    0% { transform: scale(1) translateY(0); }
+    100% { transform: scale(1.06) translateY(-4px); }
+  }
+  .stage-label {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    right: 12px;
+    background: rgba(12, 74, 110, 0.8);
+    color: #fff;
+    text-align: center;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .crop-card {
+    background: white;
+    margin: 12px 14px;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    border-left: 5px solid #0284c7;
+  }
+  .crop-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .crop-head h3 { font-size: 16px; color: #0c4a6e; }
+  .crop-body { margin-top: 10px; font-size: 13.5px; line-height: 1.65; color: #334155; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="krishi.html" class="back-btn">← কৃষি হাব</a>
+  <h1>🥦 শীতকালীন ফসল গাইড</h1>
+  <span style="font-size:12px; background:#bae6fd; color:#0c4a6e; padding:3px 8px; border-radius:12px; font-weight:bold;">রবি মৌসুম</span>
+</div>
+
+<div class="winter-3d-stage">
+  <div class="winter-sun"></div>
+  <div class="mist-layer"></div>
+  <div class="dew-drop" style="left:20%; animation-delay:0s;">💧</div>
+  <div class="dew-drop" style="left:55%; animation-delay:1.5s;">💧</div>
+  <div class="dew-drop" style="left:82%; animation-delay:2.8s;">💧</div>
+  <div class="ridge-3d"></div>
+  <div class="veg-3d-row">
+    <span>🥦</span><span>🥬</span><span>🥔</span><span>🍅</span><span>🥕</span>
+  </div>
+  <div class="stage-label">ফুলকপি, বাঁধাকপি, আলু, টমেটো ও সরিষার ৩ডি চাষাবাদ গাইড</div>
+</div>
+
+<div class="crop-card">
+  <div class="crop-head"><h3>🥦 ১. ফুলকপি (Cauliflower)</h3><span>ভাদ্র - কার্তিক</span></div>
+  <div class="crop-body">
+    • <b>জনপ্রিয় জাত:</b> আগাম কার্তিকা, হোয়াইট মারভেল, স্নোবল, বারি ফুলকপি-১ ও ২।<br>
+    • <b>রোপণ দূরত্ব:</b> সারি থেকে সারি ২৪ ইঞ্চি এবং চারা থেকে চারা ১৮ ইঞ্চি।<br>
+    • <b>সার ও পরিচর্যা (শতাংশ প্রতি):</b> গোবর ৮০ কেজি, ইউরিয়া ১.২ কেজি, টিএসপি ৮০০ গ্রাম, এমওপি ৭৫০ গ্রাম এবং বোরন সার ৪০ গ্রাম (কপি সাদা ও বড় হওয়ার জন্য বোরন জরুরি)।<br>
+    • <b>ফলন সময়:</b> চারা রোপণের ৬০–৭৫ দিনের মধ্যে ফসল সংগ্রহ করা যায়।
+  </div>
+</div>
+
+<div class="crop-card">
+  <div class="crop-head"><h3>🥬 ২. বাঁধাকপি (Cabbage)</h3><span>আশ্বিন - অগ্রহায়ণ</span></div>
+  <div class="crop-body">
+    • <b>জনপ্রিয় জাত:</b> অ্যাটলাস-৭০, কে-কে ক্রস, প্রভাতি, বারি বাঁধাকপি-১ ও ২।<br>
+    • <b>পরিচর্যা:</b> চারা লাগানোর ১৫ ও ৩০ দিন পর দুই কিস্তিতে ইউরিয়া ও পটাশ উপরিপ্রয়োগ করে মাটি আলগা করে দিতে হবে।<br>
+    • <b>রোগবালাই:</b> লেদা পোকা দমনে ফেরোমন ফাঁদ বা অনুমোদিত জৈব বালাইনাশক ব্যবহার করুন।
+  </div>
+</div>
+
+<div class="crop-card">
+  <div class="crop-head"><h3>🥔 ৩. আলু (Potato)</h3><span>কার্তিক - অগ্রহায়ণ</span></div>
+  <div class="crop-body">
+    • <b>জনপ্রিয় জাত:</b> ডায়মন্ড, কার্ডিনাল, অ্যাস্টেরিক্স, বারি আলু-২৫ ও ২৯।<br>
+    • <b>বীজ শোধন:</b> রোপণের আগে কাটা আলু ছায়ায় শুকিয়ে ছত্রাকনাশক দিয়ে শোধন করলে পচন রোগ হয় না।<br>
+    • <b>সেচ:</b> রোপণের ২০–২৫ দিন পর প্রথম সেচ এবং ৪৫–৫০ দিন পর দ্বিতীয় সেচ দিলে আলুর আকার বড় হয়।
+  </div>
+</div>
+
+<div class="crop-card">
+  <div class="crop-head"><h3>🍅 ৪. টমেটো ও 🌻 সরিষা</h3><span>কার্তিক - পৌষ</span></div>
+  <div class="crop-body">
+    • <b>টমেটো জাত:</b> বারি টমেটো-১৪, ১৫, হাইব্রিড বিপুল প্লাস, মিন্টু সুপার। গাছ হেলে পড়া রোধে বাঁশের খুঁটি দিন।<br>
+    • <b>সরিষা জাত:</b> বারি সরিষা-১৪, ১৭ ও বিনা সরিষা-৯ (মাত্র ৭৫–৮০ দিনে পাকায় বোরো ধানের আগে অনায়াসে চাষ করা যায়)।
+  </div>
+</div>
+
+</body>
+</html>

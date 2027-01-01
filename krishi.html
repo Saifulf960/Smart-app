@@ -3,279 +3,442 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>কৃষি ও ফসল হাব - Smart Life</title>
+<title>🌾 কৃষি ও ফসল হাব - Smart Life</title>
 <style>
+  :root {
+    --primary: #15803d;
+    --primary-dark: #14532d;
+    --bg: #f0fdf4;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #dcfce7;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { background: #f0fdf4; color: #1e293b; padding-bottom: 40px; }
-  .top-bar { background: #15803d; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-  .top-bar h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
-  .offline-badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  
+  .topbar {
+    background: linear-gradient(135deg, #166534, #15803d);
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+  }
+  .back-btn {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .topbar h1 { font-size: 18px; display: flex; align-items: center; gap: 6px; }
+  .offline-badge { background: #22c55e; color: #052e16; font-size: 11px; padding: 4px 8px; border-radius: 20px; font-weight: bold; }
 
-  .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+  /* 3D Hero Scene */
+  .hero-3d {
+    position: relative;
+    height: 195px;
+    margin: 14px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 52%, #4ade80 52%, #16a34a 100%);
+    box-shadow: 0 12px 28px rgba(22, 101, 52, 0.25), inset 0 -10px 20px rgba(0,0,0,0.2);
+    perspective: 700px;
+  }
+  .sun-3d {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b);
+    box-shadow: 0 0 25px #fde047, 0 0 45px rgba(245, 158, 11, 0.6);
+    animation: sunPulse 4s infinite alternate ease-in-out;
+  }
+  @keyframes sunPulse {
+    0% { transform: scale(1) rotate(0deg); }
+    100% { transform: scale(1.12) rotate(25deg); }
+  }
+  .cloud-3d {
+    position: absolute;
+    background: rgba(255,255,255,0.92);
+    border-radius: 30px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+  }
+  .c1 { width: 70px; height: 22px; top: 22px; left: -80px; animation: cloudMove 18s linear infinite; }
+  .c1::after { content:''; position:absolute; width:30px; height:30px; background:#fff; border-radius:50%; top:-14px; left:12px; }
+  .c2 { width: 55px; height: 18px; top: 48px; left: -60px; animation: cloudMove 24s linear infinite 6s; opacity: 0.85; }
+  .c2::after { content:''; position:absolute; width:24px; height:24px; background:#fff; border-radius:50%; top:-11px; left:10px; }
+  @keyframes cloudMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(480px); }
+  }
+  .field-3d {
+    position: absolute;
+    bottom: 0;
+    width: 120%;
+    left: -10%;
+    height: 98px;
+    background: repeating-linear-gradient(
+      90deg,
+      #15803d 0px,
+      #16a34a 18px,
+      #14532d 36px
+    );
+    transform: rotateX(48deg);
+    transform-origin: bottom;
+    box-shadow: inset 0 15px 25px rgba(0,0,0,0.3);
+  }
+  .crops-row {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    font-size: 28px;
+    filter: drop-shadow(0 6px 4px rgba(0,0,0,0.35));
+    animation: swayCrop 3s ease-in-out infinite alternate;
+  }
+  @keyframes swayCrop {
+    0% { transform: skewX(-4deg) translateY(0); }
+    100% { transform: skewX(4deg) translateY(-2px); }
+  }
+  .tractor-3d {
+    position: absolute;
+    bottom: 44px;
+    left: -60px;
+    font-size: 32px;
+    filter: drop-shadow(0 6px 5px rgba(0,0,0,0.4));
+    animation: driveTractor 12s linear infinite;
+  }
+  @keyframes driveTractor {
+    0% { transform: translateX(0) scaleX(-1); }
+    100% { transform: translateX(460px) scaleX(-1); }
+  }
+  .hero-caption {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    right: 12px;
+    background: rgba(5, 46, 22, 0.78);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
 
-  .hero-header { background: linear-gradient(135deg, #16a34a, #065f46); border-radius: 16px; padding: 16px; color: #fff; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25); }
-  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-  .back-btn { background: rgba(255,255,255,0.2); color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
-  .hero-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-  .hero-sub { font-size: 13px; line-height: 1.5; opacity: 0.95; background: rgba(0,0,0,0.15); padding: 10px 12px; border-radius: 10px; }
+  /* 3D Category Cards Grid */
+  .grid-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 14px;
+  }
+  .cat-card-3d {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: linear-gradient(145deg, #ffffff, #f0fdf4);
+    border: 1.5px solid #bbf7d0;
+    border-radius: 16px;
+    padding: 16px 10px;
+    color: var(--text);
+    box-shadow: 0 8px 16px rgba(21, 128, 61, 0.1), 0 3px 0 #86efac;
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+  }
+  .cat-card-3d:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 8px rgba(21, 128, 61, 0.15);
+  }
+  .icon-stage-3d {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 8px;
+    box-shadow: inset 0 -4px 8px rgba(0,0,0,0.12), 0 6px 12px rgba(0,0,0,0.12);
+    animation: float3D 2.8s ease-in-out infinite alternate;
+  }
+  @keyframes float3D {
+    0% { transform: translateY(0) rotateY(-8deg); }
+    100% { transform: translateY(-5px) rotateY(8deg); }
+  }
+  .bg-paddy { background: linear-gradient(135deg, #fef08a, #eab308); }
+  .bg-winter { background: linear-gradient(135deg, #bae6fd, #0284c7); }
+  .bg-summer { background: linear-gradient(135deg, #fed7aa, #ea580c); }
+  .bg-spice { background: linear-gradient(135deg, #fecaca, #dc2626); }
+  .bg-fruit { background: linear-gradient(135deg, #bbf7d0, #16a34a); }
+  .bg-cash { background: linear-gradient(135deg, #e9d5ff, #9333ea); }
 
-  .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
-  .tool-card { background: #ffffff; border-radius: 14px; padding: 16px 14px; text-decoration: none; color: #0f172a; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.06); border: 1px solid #dcfce7; transition: transform 0.15s, box-shadow 0.15s; }
-  .tool-card:active { transform: scale(0.97); }
-  .tool-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: #14532d; line-height: 1.35; }
-  .tool-desc { font-size: 11.5px; color: #64748b; margin-top: 5px; }
+  .cat-title { font-weight: 700; font-size: 14.5px; color: #14532d; text-align: center; }
+  .cat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; text-align: center; }
 
-  .section-box { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border: 1px solid #dcfce7; }
-  .section-box h2 { font-size: 16px; color: #15803d; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; }
-
-  .form-group { margin-bottom: 10px; }
-  .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: #475569; margin-bottom: 4px; }
-  .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #f8fafc; }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn-primary { width: 100%; background: #16a34a; color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 4px; }
-  .btn-primary:active { background: #15803d; }
-
-  .calc-result { background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px; padding: 12px; margin-top: 12px; font-size: 13px; line-height: 1.6; display: none; }
-
-  .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
-  .btn-del-bulk { background: #ef4444; color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .hist-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 10px; }
-  .hist-info { flex: 1; font-size: 13px; }
-  .hist-time { font-size: 11px; color: #64748b; margin-top: 3px; }
-  .btn-del-one { background: #fee2e2; color: #dc2626; border: none; padding: 5px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  /* Quick Calculator & Ledger */
+  .section-box {
+    background: var(--card);
+    margin: 16px 14px 0;
+    padding: 16px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    border: 1px solid var(--border);
+  }
+  .section-box h2 { font-size: 16px; color: var(--primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #f8fafc;
+  }
+  .btn-main {
+    width: 100%;
+    padding: 11px;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
+  }
+  .result-card {
+    margin-top: 12px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .hist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+  }
+  .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 5px 9px; border-radius: 6px; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
 
-<div class="top-bar">
-  <h1>Smart life</h1>
-  <span class="offline-badge">🌱 কৃষি ড্যাশবোর্ড</span>
+<div class="topbar">
+  <a href="index.html" class="back-btn">← হোম</a>
+  <h1>🌾 কৃষি ও ফসল হাব</h1>
+  <span class="offline-badge">3D লাইভ</span>
 </div>
 
-<div class="container">
-  <div class="hero-header">
-    <div class="hero-top">
-      <a href="index.html" class="back-btn">← হোম</a>
-      <div class="hero-title">🌾 কৃষি প্রজেক্ট হাব</div>
-      <span class="offline-badge">অফলাইন রেডি</span>
-    </div>
-    <div class="hero-sub">
-      মৌসুমভিত্তিক ফসলের ক্যাটাগরি (ধান, শীতকালীন, গ্রীষ্মকালীন, মসলা, ফল ও অর্থকরী ফসল), বীজ-সার ক্যালকুলেটর ও চাষাবাদের হিসাব
-    </div>
+<!-- 3D Animated Hero Scene -->
+<div class="hero-3d">
+  <div class="sun-3d"></div>
+  <div class="cloud-3d c1"></div>
+  <div class="cloud-3d c2"></div>
+  <div class="field-3d"></div>
+  <div class="tractor-3d">🚜</div>
+  <div class="crops-row">
+    <span>🌾</span><span>🌽</span><span>🥦</span><span>🍅</span><span>🌻</span>
   </div>
-
-  <div class="tools-grid">
-    <a href="dhan.html" class="tool-card">
-      <div class="tool-title">🌾 ধান চাষ ও জাত</div>
-      <div class="tool-desc">বোরো, আমন, আউশ, ব্রি ও হাইব্রিড ধান</div>
-    </a>
-
-    <a href="shitkalin-foshol.html" class="tool-card">
-      <div class="tool-title">🥦 শীতকালীন ফসল</div>
-      <div class="tool-desc">ফুলকপি, বাঁধাকপি, আলু, টমেটো, সরিষা</div>
-    </a>
-
-    <a href="gorom-foshol.html" class="tool-card">
-      <div class="tool-title">☀️ গ্রীষ্মকালীন ফসল</div>
-      <div class="tool-desc">পটল, করলা, ঢেঁড়স, ঝিঙা, শসা, ভুট্টা</div>
-    </a>
-
-    <a href="moshla-dal.html" class="tool-card">
-      <div class="tool-title">🌶️ মসলা ও ডাল ফসল</div>
-      <div class="tool-desc">পেঁয়াজ, রসুন, মরিচ, আদা, হলুদ, মসুর</div>
-    </a>
-
-    <a href="fol-bagan.html" class="tool-card">
-      <div class="tool-title">🥭 ফল ও বাগান চাষ</div>
-      <div class="tool-desc">আম, লিচু, কলা, পেঁপে, তরমুজ, পেয়ারা</div>
-    </a>
-
-    <a href="arthokori-foshol.html" class="tool-card">
-      <div class="tool-title">🌿 অর্থকরী ও অন্যান্য</div>
-      <div class="tool-desc">পাট, আখ, পান, চা, সূর্যমুখী, তিল</div>
-    </a>
+  <div class="hero-caption">
+    মৌসুমভিত্তিক ৩ডি ফসল গাইড, জমি-সার ক্যালকুলেটর ও চাষাবাদের খাতা
   </div>
+</div>
 
-  <div class="section-box">
-    <h2>🧮 দ্রুত জমি, বীজ ও সার ক্যালকুলেটর</h2>
-    <div class="row-2">
-      <div class="form-group">
-        <label>জমির পরিমাণ</label>
-        <input type="number" id="landSize" value="14" min="1">
-      </div>
-      <div class="form-group">
-        <label>একক (Unit)</label>
-        <select id="landUnit">
-          <option value="shotangsho">শতাংশ (Decimal)</option>
-          <option value="bigha">বিঘা (৩৩ শতাংশ)</option>
-          <option value="katha">কাঠা (১.৬৫ শতাংশ)</option>
-          <option value="acre">একর (১০০ শতাংশ)</option>
-        </select>
-      </div>
+<!-- 3D Category Cards -->
+<div class="grid-container">
+  <a href="dhan.html" class="cat-card-3d">
+    <div class="icon-stage-3d bg-paddy">🌾</div>
+    <div class="cat-title">ধান চাষ ও জাত</div>
+    <div class="cat-sub">বোরো, আমন, আউশ ও হাইব্রিড</div>
+  </a>
+  <a href="shitkalin-foshol.html" class="cat-card-3d">
+    <div class="icon-stage-3d bg-winter">🥦</div>
+    <div class="cat-title">শীতকালীন ফসল</div>
+    <div class="cat-sub">ফুলকপি, বাঁধাকপি, আলু, সরিষা</div>
+  </a>
+  <a href="gorom-foshol.html" class="cat-card-3d">
+    <div class="icon-stage-3d bg-summer">☀️</div>
+    <div class="cat-title">গ্রীষ্মকালীন ফসল</div>
+    <div class="cat-sub">করলা, পটল, ঢেঁড়স, ভুট্টা</div>
+  </a>
+  <a href="moshla-dal.html" class="cat-card-3d">
+    <div class="icon-stage-3d bg-spice">🌶️</div>
+    <div class="cat-title">মসলা ও ডাল ফসল</div>
+    <div class="cat-sub">পেঁয়াজ, রসুন, মরিচ, মসুর</div>
+  </a>
+  <a href="fol-bagan.html" class="cat-card-3d">
+    <div class="icon-stage-3d bg-fruit">🥭</div>
+    <div class="cat-title">ফল ও বাগান চাষ</div>
+    <div class="cat-sub">আম, পেঁপে, কলা, তরমুজ</div>
+  </a>
+  <a href="arthokori-foshol.html" class="cat-card-3d">
+    <div class="icon-stage-3d bg-cash">🌿</div>
+    <div class="cat-title">অর্থকরী ও অন্যান্য</div>
+    <div class="cat-sub">পাট, আখ, পান, সূর্যমুখী</div>
+  </a>
+</div>
+
+<!-- Seed & Fertilizer Calculator -->
+<div class="section-box">
+  <h2>🧮 জমি অনুযায়ী বীজ ও সার ক্যালকুলেটর</h2>
+  <div class="form-row">
+    <div>
+      <label>জমির পরিমাণ</label>
+      <input type="number" id="landSize" value="14" min="1">
     </div>
-    <div class="form-group">
-      <label>ফসল নির্বাচন করুন</label>
-      <select id="cropSelect">
-        <option value="boro">বোরো ধান (উফশী/হাইব্রিড)</option>
-        <option value="amon">আমন ধান</option>
-        <option value="potato">আলু (শীতকালীন)</option>
-        <option value="cauliflower">ফুলকপি / বাঁধাকপি</option>
-        <option value="mustard">সরিষা</option>
-        <option value="maize">ভুট্টা</option>
-        <option value="onion">পেঁয়াজ / রসুন</option>
-        <option value="summerveg">গ্রীষ্মকালীন সবজি (করলা/পটল/শসা)</option>
+    <div>
+      <label>একক (Unit)</label>
+      <select id="landUnit">
+        <option value="1">শতাংশ (Decimal)</option>
+        <option value="33">বিঘা (৩৩ শতাংশ)</option>
+        <option value="1.65">কাঠা (১.৬৫ শতাংশ)</option>
+        <option value="100">একর (১০০ শতাংশ)</option>
       </select>
     </div>
-    <button class="btn-primary" onclick="calcAgri()">হিসাব বের করুন</button>
-    <div class="calc-result" id="agriResult"></div>
   </div>
+  <div style="margin-bottom:10px;">
+    <label>ফসল নির্বাচন করুন</label>
+    <select id="cropSelect">
+      <option value="boro">বোরো ধান (উফশী/হাইব্রিড)</option>
+      <option value="aman">রোপা আমন ধান</option>
+      <option value="potato">আলু (শীতকালীন)</option>
+      <option value="cauliflower">ফুলকপি / বাঁধাকপি</option>
+      <option value="mustard">সরিষা (বারি-১৪/১৭)</option>
+      <option value="maize">ভুট্টা (গ্রীষ্ম/রবি)</option>
+    </select>
+  </div>
+  <button class="btn-main" onclick="calcKrishi()">হিসাব বের করুন</button>
+  <div id="krishiResult" class="result-card" style="display:none;"></div>
+</div>
 
-  <div class="section-box">
-    <h2>💸 কৃষি খরচ ও ফসল বিক্রির হিসাব</h2>
-    <div class="row-2">
-      <div class="form-group">
-        <label>ফসল বা কাজের নাম</label>
-        <input type="text" id="expTitle" placeholder="যেমন: ১৪ শতাংশে বোরো সার">
-      </div>
-      <div class="form-group">
-        <label>ধরন</label>
-        <select id="expType">
-          <option value="খরচ">খরচ (-)</option>
-          <option value="আয়">ফসল বিক্রি / আয় (+)</option>
-        </select>
-      </div>
+<!-- Expense & Income Ledger -->
+<div class="section-box">
+  <h2>💸 কৃষি খরচ ও ফসল বিক্রির খাতা</h2>
+  <div class="form-row">
+    <div>
+      <label>বিবরণ (সার/বীজ/বিক্রি)</label>
+      <input type="text" id="kDesc" placeholder="যেমন: ইউরিয়া সার ও হালচাষ">
     </div>
-    <div class="row-2">
-      <div class="form-group">
-        <label>টাকার পরিমাণ (৳)</label>
-        <input type="number" id="expAmount" placeholder="যেমন: 2500">
-      </div>
-      <div class="form-group">
-        <label>তারিখ</label>
-        <input type="date" id="expDate">
-      </div>
+    <div>
+      <label>ধরন</label>
+      <select id="kType">
+        <option value="expense">খরচ (-)</option>
+        <option value="income">ফসল বিক্রি (+)</option>
+      </select>
     </div>
-    <button class="btn-primary" onclick="saveKrishiHist()">হিসাব সেভ করুন</button>
   </div>
-
-  <div class="section-box">
-    <div class="history-header">
-      <h2 style="border:none;margin:0;padding:0;">📜 সংরক্ষিত কৃষি হিস্ট্রি</h2>
-      <div>
-        <label style="font-size:12px;margin-right:6px;"><input type="checkbox" id="selectAll" onchange="toggleAll(this)"> সব</label>
-        <button class="btn-del-bulk" onclick="deleteSelected()">🗑️ মার্ক ডিলিট</button>
-      </div>
-    </div>
-    <div id="histList"></div>
+  <div style="margin-bottom:10px;">
+    <label>টাকার পরিমাণ (৳)</label>
+    <input type="number" id="kAmount" placeholder="টাকা লিখুন">
   </div>
+  <button class="btn-main" onclick="addKrishiEntry()">হিসাব সেভ করুন</button>
+  <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+    <strong style="font-size:13px; color:#14532d;">সংরক্ষিত হিসাবসমূহ:</strong>
+    <button class="del-btn" onclick="deleteSelectedKrishi()">☑️ মার্ক ডিলিট</button>
+  </div>
+  <div id="kHistory" style="margin-top:8px;"></div>
 </div>
 
 <script>
-  document.getElementById('expDate').valueAsDate = new Date();
+const cropData = {
+  boro: { name: 'বোরো ধান', seed: 0.15, urea: 1.1, tsp: 0.55, mop: 0.45 },
+  aman: { name: 'রোপা আমন ধান', seed: 0.14, urea: 0.85, tsp: 0.40, mop: 0.35 },
+  potato: { name: 'আলু', seed: 6.5, urea: 1.3, tsp: 0.9, mop: 1.1 },
+  cauliflower: { name: 'ফুলকপি/বাঁধাকপি', seed: 0.003, urea: 1.2, tsp: 0.8, mop: 0.75 },
+  mustard: { name: 'সরিষা', seed: 0.035, urea: 0.95, tsp: 0.65, mop: 0.40 },
+  maize: { name: 'ভুট্টা', seed: 0.09, urea: 1.8, tsp: 0.95, mop: 0.75 }
+};
 
-  const cropRates = {
-    boro: { name: 'বোরো ধান', seed: 0.16, urea: 1.1, tsp: 0.55, mop: 0.65 },
-    amon: { name: 'আমন ধান', seed: 0.15, urea: 0.85, tsp: 0.45, mop: 0.50 },
-    potato: { name: 'আলু', seed: 6.5, urea: 1.3, tsp: 0.9, mop: 1.2 },
-    cauliflower: { name: 'ফুলকপি/বাঁধাকপি', seed: 0.003, urea: 1.2, tsp: 0.8, mop: 0.9 },
-    mustard: { name: 'সরিষা', seed: 0.03, urea: 0.9, tsp: 0.65, mop: 0.4 },
-    maize: { name: 'ভুট্টা', seed: 0.08, urea: 1.6, tsp: 0.9, mop: 0.8 },
-    onion: { name: 'পেঁয়াজ/রসুন', seed: 0.03, urea: 0.95, tsp: 0.85, mop: 0.75 },
-    summerveg: { name: 'গ্রীষ্মকালীন সবজি', seed: 0.015, urea: 1.0, tsp: 0.7, mop: 0.7 }
-  };
+function calcKrishi() {
+  const size = parseFloat(document.getElementById('landSize').value) || 0;
+  const unit = parseFloat(document.getElementById('landUnit').value) || 1;
+  const key = document.getElementById('cropSelect').value;
+  const dec = size * unit;
+  const d = cropData[key];
+  const res = document.getElementById('krishiResult');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <strong>🌾 ${d.name} (${dec.toFixed(1)} শতাংশ জমির জন্য):</strong><br>
+    • প্রয়োজনীয় বীজ: <b>${(d.seed * dec).toFixed(2)} কেজি</b><br>
+    • ইউরিয়া সার: <b>${(d.urea * dec).toFixed(1)} কেজি</b><br>
+    • টিএসপি (TSP) সার: <b>${(d.tsp * dec).toFixed(1)} কেজি</b><br>
+    • এমওপি (পটাশ) সার: <b>${(d.mop * dec).toFixed(1)} কেজি</b>
+  `;
+}
 
-  function calcAgri() {
-    let size = parseFloat(document.getElementById('landSize').value) || 0;
-    const unit = document.getElementById('landUnit').value;
-    const cropKey = document.getElementById('cropSelect').value;
-    let dec = size;
-    if (unit === 'bigha') dec = size * 33;
-    else if (unit === 'katha') dec = size * 1.65;
-    else if (unit === 'acre') dec = size * 100;
+let kEntries = JSON.parse(localStorage.getItem('krishi_ledger_v1') || '[]');
 
-    const c = cropRates[cropKey];
-    const seed = (dec * c.seed).toFixed(2);
-    const urea = (dec * c.urea).toFixed(1);
-    const tsp = (dec * c.tsp).toFixed(1);
-    const mop = (dec * c.mop).toFixed(1);
+function addKrishiEntry() {
+  const desc = document.getElementById('kDesc').value.trim();
+  const type = document.getElementById('kType').value;
+  const amount = parseFloat(document.getElementById('kAmount').value) || 0;
+  if (!desc || amount <= 0) return alert('সঠিক বিবরণ ও টাকা লিখুন');
+  const now = new Date().toLocaleString('bn-BD');
+  kEntries.unshift({ id: Date.now(), desc, type, amount, time: now });
+  localStorage.setItem('krishi_ledger_v1', JSON.stringify(kEntries));
+  document.getElementById('kDesc').value = '';
+  document.getElementById('kAmount').value = '';
+  renderKrishiHistory();
+}
 
-    const res = document.getElementById('agriResult');
-    res.style.display = 'block';
-    res.innerHTML = `<strong>🌱 ${c.name} (${dec.toFixed(1)} শতাংশ জমির জন্য):</strong><br>
-    • প্রয়োজনীয় বীজ: <b>${seed} কেজি</b><br>
-    • ইউরিয়া সার: <b>${urea} কেজি</b><br>
-    • টিএসপি (TSP) সার: <b>${tsp} কেজি</b><br>
-    • এমওপি (MoP) সার: <b>${mop} কেজি</b>`;
+function delOneKrishi(id) {
+  kEntries = kEntries.filter(x => x.id !== id);
+  localStorage.setItem('krishi_ledger_v1', JSON.stringify(kEntries));
+  renderKrishiHistory();
+}
+
+function deleteSelectedKrishi() {
+  const checks = document.querySelectorAll('.k-chk:checked');
+  if (!checks.length) return alert('ডিলিট করার জন্য অন্তত একটি বক্স মার্ক করুন');
+  const ids = Array.from(checks).map(c => Number(c.value));
+  kEntries = kEntries.filter(x => !ids.includes(x.id));
+  localStorage.setItem('krishi_ledger_v1', JSON.stringify(kEntries));
+  renderKrishiHistory();
+}
+
+function renderKrishiHistory() {
+  const box = document.getElementById('kHistory');
+  if (!kEntries.length) {
+    box.innerHTML = '<div style="color:#64748b; font-size:12px; text-align:center; padding:10px;">এখনো কোনো হিসাব সেভ করা হয়নি</div>';
+    return;
   }
-
-  function getHist() {
-    return JSON.parse(localStorage.getItem('krishi_history') || '[]');
-  }
-
-  function saveKrishiHist() {
-    const title = document.getElementById('expTitle').value.trim();
-    const type = document.getElementById('expType').value;
-    const amount = parseFloat(document.getElementById('expAmount').value) || 0;
-    const date = document.getElementById('expDate').value;
-    if (!title || amount <= 0) return alert('সঠিক বিবরণ ও টাকা লিখুন');
-
-    const list = getHist();
-    list.unshift({
-      id: Date.now(),
-      title,
-      type,
-      amount,
-      date,
-      time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })
-    });
-    localStorage.setItem('krishi_history', JSON.stringify(list));
-    document.getElementById('expTitle').value = '';
-    document.getElementById('expAmount').value = '';
-    renderHist();
-  }
-
-  function renderHist() {
-    const list = getHist();
-    const box = document.getElementById('histList');
-    if (list.length === 0) {
-      box.innerHTML = '<p style="font-size:13px;color:#64748b;text-align:center;padding:10px;">কোনো হিসাব এখনো সেভ করা হয়নি।</p>';
-      return;
-    }
-    box.innerHTML = list.map(item => `
-      <div class="hist-item">
-        <input type="checkbox" class="row-chk" value="${item.id}" style="margin-top:4px;">
-        <div class="hist-info">
-          <strong>${item.title}</strong>
-          <span style="float:right;font-weight:700;color:${item.type === 'আয়' ? '#16a34a' : '#dc2626'};">
-            ${item.type === 'আয়' ? '+' : '-'} ৳${item.amount}
-          </span>
-          <div class="hist-time">📅 ${item.date} | 🕒 ${item.time} (${item.type})</div>
+  box.innerHTML = kEntries.map(item => `
+    <div class="hist-item">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" class="k-chk" value="${item.id}" style="width:16px; height:16px;">
+        <div>
+          <strong>${item.desc}</strong> <span style="color:${item.type==='income'?'#16a34a':'#dc2626'}; font-weight:bold;">(${item.type==='income'?'+':'-'}৳${item.amount})</span>
+          <div style="font-size:11px; color:#64748b;">🕒 ${item.time}</div>
         </div>
-        <button class="btn-del-one" onclick="deleteOne(${item.id})">🗑️</button>
       </div>
-    `).join('');
-  }
-
-  function deleteOne(id) {
-    const list = getHist().filter(x => x.id !== id);
-    localStorage.setItem('krishi_history', JSON.stringify(list));
-    renderHist();
-  }
-
-  function toggleAll(master) {
-    document.querySelectorAll('.row-chk').forEach(c => c.checked = master.checked);
-  }
-
-  function deleteSelected() {
-    const checked = Array.from(document.querySelectorAll('.row-chk:checked')).map(c => Number(c.value));
-    if (checked.length === 0) return alert('ডিলিট করার জন্য অন্তত একটি হিসাব মার্ক করুন');
-    const list = getHist().filter(x => !checked.includes(x.id));
-    localStorage.setItem('krishi_history', JSON.stringify(list));
-    document.getElementById('selectAll').checked = false;
-    renderHist();
-  }
-
-  renderHist();
+      <button class="del-btn" onclick="delOneKrishi(${item.id})">🗑️</button>
+    </div>
+  `).join('');
+}
+renderKrishiHistory();
 </script>
 </body>
 </html>
