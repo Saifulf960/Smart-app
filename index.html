@@ -5,845 +5,929 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Smart Life - সোলার ও খামার ব্যবস্থাপনা</title>
 <style>
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --accent: #f59e0b;
+    --bg: #f0fdf4;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  html, body { overscroll-behavior-y: contain; background: #f0f4f8; color: #1e293b; min-height: 100vh; }
+  html, body {
+    overscroll-behavior-y: contain;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  /* Auth Screen */
+  #authScreen {
+    position: fixed; inset: 0; background: linear-gradient(135deg, #064e3b, #0f766e);
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999;
+  }
+  .auth-box {
+    background: #fff; border-radius: 20px; padding: 28px 22px; width: 100%; max-width: 380px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25); text-align: center;
+  }
+  .auth-box h2 { color: var(--primary); margin-bottom: 6px; font-size: 24px; }
+  .auth-box p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .auth-box input {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
+    margin-bottom: 12px; font-size: 15px; outline: none;
+  }
+  .auth-box input:focus { border-color: var(--primary); }
+  .btn-main {
+    width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none;
+    border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer;
+  }
+  .btn-main:active { transform: scale(0.98); }
+  .reset-link { display: inline-block; margin-top: 14px; color: #dc2626; font-size: 13px; cursor: pointer; text-decoration: underline; }
 
   /* Header */
-  .topbar {
-    background: linear-gradient(135deg, #047857, #065f46);
-    color: white;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  header {
+    background: linear-gradient(90deg, #065f46, #0f766e); color: #fff;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   }
-  .topbar-left { display: flex; align-items: center; gap: 12px; }
-  .menu-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; padding: 2px 6px; }
-  .brand-title { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+  .menu-btn { font-size: 26px; background: none; border: none; color: #fff; cursor: pointer; padding: 2px 6px; }
+  .brand-title { font-size: 20px; font-weight: bold; display: flex; align-items: center; gap: 6px; }
   .lock-btn {
-    background: rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.35);
-    color: white;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer;
   }
 
   /* Side Drawer */
-  .drawer-overlay {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+  #drawerOverlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 900; display: none;
   }
-  .drawer {
-    position: fixed; top: 0; left: -280px; width: 270px; height: 100%;
-    background: #ffffff; z-index: 201; transition: left 0.3s ease;
-    display: flex; flex-direction: column; box-shadow: 4px 0 15px rgba(0,0,0,0.2);
+  #sideDrawer {
+    position: fixed; top: 0; left: -280px; width: 270px; height: 100%; background: #fff;
+    z-index: 950; transition: 0.3s ease; display: flex; flex-direction: column;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.15);
   }
-  .drawer.open { left: 0; }
+  #sideDrawer.open { left: 0; }
   .drawer-header {
-    background: linear-gradient(135deg, #047857, #0f766e);
-    color: white; padding: 22px 16px;
+    background: linear-gradient(135deg, #064e3b, #0f766e); color: #fff; padding: 24px 18px;
   }
   .drawer-header h3 { font-size: 19px; margin-bottom: 4px; }
-  .drawer-header p { font-size: 12px; opacity: 0.9; }
+  .drawer-header span { font-size: 12px; opacity: 0.85; }
+  .drawer-menu { padding: 12px; flex: 1; overflow-y: auto; }
   .drawer-item {
-    padding: 14px 18px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center;
-    gap: 12px; font-size: 15px; font-weight: 600; color: #334155; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px;
+    color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 6px;
   }
-  .drawer-item:hover { background: #ecfdf5; color: #047857; }
-
-  /* Lock & Setup Screen */
-  .auth-screen {
-    position: fixed; inset: 0; background: linear-gradient(135deg, #064e3b, #0f766e);
-    z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px;
-  }
-  .auth-card {
-    background: white; width: 100%; max-width: 390px; border-radius: 20px; padding: 26px 22px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.3); text-align: center;
-  }
-  .auth-card h2 { color: #065f46; margin-bottom: 6px; font-size: 22px; }
-  .auth-card p { color: #64748b; font-size: 13px; margin-bottom: 18px; }
-  .input-group { text-align: left; margin-bottom: 14px; position: relative; }
-  .input-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px; }
-  .input-group input {
-    width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px;
-    font-size: 15px; outline: none;
-  }
-  .input-group input:focus { border-color: #059669; }
-  .primary-btn {
-    width: 100%; padding: 12px; background: linear-gradient(135deg, #059669, #047857);
-    color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
-  }
+  .drawer-item:hover, .drawer-item.active { background: #ccfbf1; color: #0f766e; }
 
   /* Container */
-  .container { padding: 14px; max-width: 600px; margin: 0 auto; padding-bottom: 60px; }
+  .container { padding: 16px; max-width: 650px; margin: 0 auto; padding-bottom: 50px; }
 
-  /* Live Animated Home Cards (Restored Favorite Style + Cow Farm) */
-  .project-card {
-    border-radius: 18px;
-    padding: 18px;
-    margin-bottom: 14px;
-    color: white;
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
-    transition: transform 0.2s;
-    min-height: 115px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  /* Live Animated Home Cards */
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  .live-card {
+    border-radius: 18px; padding: 16px 12px; color: #fff; position: relative; overflow: hidden;
+    cursor: pointer; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12); transition: transform 0.2s;
   }
-  .project-card:active { transform: scale(0.98); }
-  .card-info { z-index: 2; max-width: 63%; }
-  .card-info h2 { font-size: 20px; font-weight: 800; margin-bottom: 5px; text-shadow: 0 1px 3px rgba(0,0,0,0.25); }
-  .card-info p { font-size: 12.5px; line-height: 1.4; opacity: 0.95; }
+  .live-card:active { transform: scale(0.97); }
+  .card-solar { background: linear-gradient(135deg, #d97706, #f59e0b); grid-column: span 2; min-height: 140px; }
+  .card-duck { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+  .card-cow { background: linear-gradient(135deg, #15803d, #22c55e); }
+  .card-chicken { background: linear-gradient(135deg, #b45309, #f97316); }
+  .card-fish { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+  .card-pigeon { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
 
-  /* Live Animation Stage on Right */
-  .anim-stage {
-    position: relative;
-    width: 115px;
-    height: 85px;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+  .scene-stage { height: 54px; position: relative; width: 100%; overflow: hidden; }
+  .anim-sun { font-size: 38px; display: inline-block; animation: spinSun 10s linear infinite; }
+  .anim-bolt { font-size: 24px; position: absolute; right: 20px; top: 10px; animation: pulseBolt 1.2s ease-in-out infinite; }
+  .anim-walk { font-size: 32px; position: absolute; bottom: 2px; animation: walkAcross 6s linear infinite; }
+  .anim-swim { font-size: 32px; position: absolute; bottom: 4px; animation: swimWave 5s ease-in-out infinite; }
+  .anim-fly { font-size: 30px; position: absolute; top: 4px; animation: flySky 4.5s ease-in-out infinite; }
 
-  /* Card Themes & Keyframes */
-  .theme-solar { background: linear-gradient(135deg, #0284c7, #0369a1); }
-  .sun-spin { font-size: 42px; animation: spinSlow 9s linear infinite; display: inline-block; filter: drop-shadow(0 0 8px #fde047); }
-  .bolt-pulse { font-size: 28px; position: absolute; right: 6px; bottom: 8px; animation: pulseFast 1.4s ease-in-out infinite; }
+  @keyframes spinSun { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes pulseBolt { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.7; } }
+  @keyframes walkAcross { 0% { left: -15%; } 50% { left: 75%; } 100% { left: -15%; } }
+  @keyframes swimWave { 0%,100% { left: 5%; transform: translateY(0); } 50% { left: 65%; transform: translateY(-6px); } }
+  @keyframes flySky { 0%,100% { left: 10%; transform: translateY(6px); } 50% { left: 68%; transform: translateY(-6px); } }
 
-  .theme-duck { background: linear-gradient(135deg, #0d9488, #0f766e); }
-  .duck-walk1 { font-size: 36px; position: absolute; left: 8px; bottom: 12px; animation: waddle 2.4s ease-in-out infinite; }
-  .duck-walk2 { font-size: 32px; position: absolute; right: 10px; bottom: 14px; animation: waddle 2.4s ease-in-out infinite 0.6s; }
-  .water-wave { position: absolute; bottom: 4px; left: 0; right: 0; height: 8px; background: rgba(255,255,255,0.25); border-radius: 10px; animation: waveMove 2s linear infinite; }
+  .live-card h3 { font-size: 17px; font-weight: 700; z-index: 2; }
+  .live-card p { font-size: 12px; opacity: 0.92; z-index: 2; }
 
-  .theme-cow { background: linear-gradient(135deg, #15803d, #166534); }
-  .cow-move { font-size: 40px; position: absolute; left: 10px; bottom: 10px; animation: graze 3s ease-in-out infinite; }
-  .grass-sway { font-size: 24px; position: absolute; right: 10px; bottom: 8px; animation: sway 1.8s ease-in-out infinite; }
-
-  .theme-chicken { background: linear-gradient(135deg, #ea580c, #c2410c); }
-  .hen-move { font-size: 38px; position: absolute; left: 12px; bottom: 10px; animation: peck 2s ease-in-out infinite; }
-  .chick-hop { font-size: 26px; position: absolute; right: 12px; bottom: 10px; animation: hop 1.3s ease-in-out infinite; }
-
-  .theme-fish { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-  .fish-swim { font-size: 38px; position: absolute; left: 14px; top: 24px; animation: swim 3.2s ease-in-out infinite; }
-  .bubble1 { font-size: 16px; position: absolute; right: 18px; bottom: 10px; animation: bubbleUp 2.2s linear infinite; }
-  .bubble2 { font-size: 12px; position: absolute; right: 34px; bottom: 6px; animation: bubbleUp 2.8s linear infinite 0.8s; }
-
-  .theme-pigeon { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
-  .dove-fly { font-size: 40px; position: absolute; left: 16px; top: 18px; animation: flyBob 2.2s ease-in-out infinite; }
-  .sparkle { font-size: 22px; position: absolute; right: 12px; top: 12px; animation: pulseFast 1.5s infinite; }
-
-  @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  @keyframes pulseFast { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.8; } }
-  @keyframes waddle { 0%, 100% { transform: translateX(0) rotate(-4deg); } 50% { transform: translateX(12px) rotate(5deg); } }
-  @keyframes waveMove { 0%, 100% { transform: scaleX(0.95); } 50% { transform: scaleX(1.05); } }
-  @keyframes graze { 0%, 100% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(14px) rotate(6deg); } }
-  @keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-  @keyframes peck { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(4px) rotate(12deg); } }
-  @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  @keyframes swim { 0%, 100% { transform: translateX(-6px) translateY(0); } 50% { transform: translateX(16px) translateY(-6px); } }
-  @keyframes bubbleUp { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(-42px); opacity: 0; } }
-  @keyframes flyBob { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-12px) rotate(6deg); } }
-
-  /* Inner Views */
-  .view-section { display: none; }
-  .view-section.active { display: block; }
-  .back-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    background: white; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-  }
-  .back-btn {
-    background: #e2e8f0; border: none; padding: 7px 14px; border-radius: 8px;
-    font-weight: 700; color: #1e293b; cursor: pointer; font-size: 13.5px;
-  }
-
-  /* Sub Tabs inside Project */
-  .sub-tabs {
-    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
-  }
+  /* Tabs inside Solar */
+  .sub-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
   .sub-tab {
-    background: white; border: 1.5px solid #cbd5e1; padding: 8px 13px; border-radius: 20px;
-    font-size: 13px; font-weight: 700; color: #475569; white-space: nowrap; cursor: pointer;
+    padding: 9px 14px; background: #fff; border: 1.5px solid var(--border); border-radius: 20px;
+    font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; color: var(--text);
   }
-  .sub-tab.active { background: #047857; color: white; border-color: #047857; }
+  .sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
   /* Cards & Forms */
   .box {
-    background: white; border-radius: 14px; padding: 15px; margin-bottom: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
   }
-  .box h3 { font-size: 16px; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-  .form-row { margin-bottom: 10px; }
-  .form-row label { display: block; font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 4px; }
-  .form-row input, .form-row select {
-    width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 14px; background: #f8fafc;
+  .box h3 { font-size: 16px; color: var(--primary-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+  select, input[type="text"], input[type="number"] {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 14px; margin-bottom: 10px; background: #f8fafc;
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  /* Brand Grid */
+  /* Brand Cards */
   .brand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .brand-card {
-    background: linear-gradient(135deg, #f8fafc, #eff6ff); border: 1.5px solid #bfdbfe;
-    border-radius: 12px; padding: 12px; text-align: center; cursor: pointer;
+    border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; text-align: center;
+    background: linear-gradient(180deg, #ffffff, #f1f5f9); cursor: pointer; transition: 0.2s;
   }
-  .brand-card:active { transform: scale(0.97); }
+  .brand-card:active { transform: scale(0.96); border-color: var(--primary); }
   .brand-badge {
-    display: inline-block; background: #0284c7; color: white; font-size: 11px;
-    padding: 3px 8px; border-radius: 10px; margin-bottom: 6px; font-weight: 700;
+    display: inline-block; padding: 4px 10px; border-radius: 8px; font-weight: bold;
+    font-size: 12px; color: #fff; margin-bottom: 6px;
   }
 
-  /* Appliance Row in Calculator */
+  /* Appliance Counter */
   .app-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 9px 0; border-bottom: 1px solid #f1f5f9;
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
   }
-  .qty-ctrl { display: flex; align-items: center; gap: 8px; }
-  .qty-btn {
-    width: 28px; height: 28px; border-radius: 50%; border: none; background: #047857;
-    color: white; font-weight: 700; font-size: 16px; cursor: pointer;
-  }
-  .result-banner {
-    background: linear-gradient(135deg, #065f46, #047857); color: white;
-    padding: 14px; border-radius: 12px; margin-top: 12px;
+  .counter-ctrl { display: flex; align-items: center; gap: 8px; }
+  .c-btn {
+    width: 28px; height: 28px; border-radius: 8px; border: none; background: var(--primary);
+    color: #fff; font-weight: bold; font-size: 16px; cursor: pointer;
   }
 
-  /* History List inside each project */
+  /* Accessory Item List */
+  .acc-row {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px;
+  }
+  .acc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
+
+  /* Result Summary */
+  .result-banner {
+    background: linear-gradient(135deg, #065f46, #047857); color: #fff; border-radius: 14px;
+    padding: 14px; margin-top: 10px;
+  }
+  .result-banner div { margin-bottom: 5px; font-size: 14px; }
+
+  /* History List */
   .hist-item {
-    background: #f8fafc; border-left: 4px solid #059669; padding: 11px 12px;
-    border-radius: 8px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: flex-start;
+    background: #f8fafc; border-left: 4px solid var(--primary); padding: 10px 12px;
+    border-radius: 10px; margin-bottom: 8px; font-size: 13px;
   }
-  .hist-meta { font-size: 11px; color: #64748b; margin-top: 3px; }
-  .hist-actions button {
-    border: none; padding: 5px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-left: 4px;
-  }
+  .hist-time { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .hist-actions { margin-top: 6px; display: flex; gap: 8px; }
+  .btn-sm { padding: 4px 10px; border-radius: 6px; border: none; font-size: 12px; cursor: pointer; font-weight: 600; }
   .btn-edit { background: #fef3c7; color: #b45309; }
   .btn-del { background: #fee2e2; color: #b91c1c; }
 
   /* Modal */
-  .modal {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300;
-    align-items: center; justify-content: center; padding: 16px;
+  #detailModal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000;
+    display: none; align-items: center; justify-content: center; padding: 16px;
   }
-  .modal.open { display: flex; }
-  .modal-box {
-    background: white; width: 100%; max-width: 420px; border-radius: 16px; padding: 20px;
+  .modal-card {
+    background: #fff; border-radius: 18px; padding: 20px; width: 100%; max-width: 420px;
     max-height: 85vh; overflow-y: auto;
+  }
+  .hidden { display: none !important; }
+  .back-btn {
+    background: #e2e8f0; border: none; padding: 7px 14px; border-radius: 10px;
+    font-weight: 600; font-size: 13px; margin-bottom: 12px; cursor: pointer;
   }
 </style>
 </head>
 <body>
 
-<!-- Auth / Lock Screen -->
-<div id="authScreen" class="auth-screen" style="display:none;">
-  <div class="auth-card">
-    <div style="font-size:40px; margin-bottom:6px;">🌿</div>
-    <h2 id="authTitle">Smart Life লগইন</h2>
-    <p id="authSubtitle">আপনার ৬ থেকে ৩০ অক্ষরের পাসওয়ার্ড দিয়ে প্রবেশ করুন</p>
-    <div id="nameGroup" class="input-group" style="display:none;">
-      <label>আপনার নাম</label>
-      <input type="text" id="setupName" placeholder="যেমন: Saiful Islam">
-    </div>
-    <div class="input-group">
-      <label>পাসওয়ার্ড (৬ - ৩০ অক্ষর/সংখ্যা)</label>
-      <input type="password" id="passInput" maxlength="30" placeholder="পাসওয়ার্ড লিখুন...">
-    </div>
-    <button class="primary-btn" onclick="handleAuth()">প্রবেশ করুন</button>
-    <p style="margin-top:12px; font-size:12px; color:#059669; cursor:pointer; font-weight:600;" onclick="resetPassPrompt()">পাসওয়ার্ড ভুলে গেছেন? নতুন পাসওয়ার্ড সেট করুন</p>
+<!-- Password Screen -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div style="font-size:40px; margin-bottom:6px;">🌿⚡</div>
+    <h2>Smart Life</h2>
+    <p id="authSubtitle">প্রবেশ করতে আপনার পাসওয়ার্ড দিন</p>
+    <input type="text" id="userNameInput" placeholder="আপনার নাম লিখুন (যেমন: Saiful Islam)">
+    <input type="password" id="passInput" placeholder="পাসওয়ার্ড (৬ থেকে ৩০ অক্ষর)">
+    <button class="btn-main" onclick="handleAuth()">প্রবেশ করুন</button>
+    <div class="reset-link" onclick="resetPassword()">পাসওয়ার্ড ভুলে গেছেন? নতুন পাসওয়ার্ড সেট করুন</div>
   </div>
 </div>
 
 <!-- Side Drawer -->
-<div id="drawerOverlay" class="drawer-overlay" onclick="toggleDrawer(false)"></div>
-<div id="sideDrawer" class="drawer">
+<div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+<div id="sideDrawer">
   <div class="drawer-header">
-    <h3>🌿 Smart Life</h3>
-    <p id="userGreeting">স্বাগতম!</p>
+    <h3 id="drawerUserName">Smart Life</h3>
+    <span>সোলার ও খামার ব্যবস্থাপনা</span>
   </div>
-  <div class="drawer-item" onclick="goHome()">🏠 হোম পেজ (সব প্রজেক্ট)</div>
-  <div class="drawer-item" onclick="openProject('solar')">☀️ সোলার প্রজেক্ট ও হিস্ট্রি</div>
-  <div class="drawer-item" onclick="openProject('duck')">🦆 হাঁসের খামার ও হিস্ট্রি</div>
-  <div class="drawer-item" onclick="openProject('cow')">🐄 গরুর খামার ও হিস্ট্রি</div>
-  <div class="drawer-item" onclick="openProject('chicken')">🐔 মুরগির খামার ও হিস্ট্রি</div>
-  <div class="drawer-item" onclick="openProject('fish')">🐟 মাছের খামার ও হিস্ট্রি</div>
-  <div class="drawer-item" onclick="openProject('pigeon')">🕊️ কবুতরের খামার ও হিস্ট্রি</div>
-  <div class="drawer-item" onclick="exportBackup()">💾 ব্যাকআপ ডাউনলোড</div>
-  <div class="drawer-item" onclick="lockApp()">🔒 অ্যাপ লক করুন</div>
+  <div class="drawer-menu">
+    <div class="drawer-item active" onclick="navigate('home')">🏠 হোম ড্যাশবোর্ড</div>
+    <div class="drawer-item" onclick="navigate('solar')">☀️ সোলার প্রজেক্ট ও গাইড</div>
+    <div class="drawer-item" onclick="navigate('duck')">🦆 হাঁসের খামার</div>
+    <div class="drawer-item" onclick="navigate('cow')">🐄 গরুর খামার</div>
+    <div class="drawer-item" onclick="navigate('chicken')">🐓 মুরগির খামার</div>
+    <div class="drawer-item" onclick="navigate('fish')">🐟 মাছের খামার</div>
+    <div class="drawer-item" onclick="navigate('pigeon')">🕊️ কবুতরের খামার</div>
+    <hr style="margin: 12px 0; border: 0.5px solid #e2e8f0;">
+    <div class="drawer-item" onclick="downloadBackup()">💾 ব্যাকআপ ডাউনলোড</div>
+  </div>
 </div>
 
-<!-- Top Navigation Bar -->
-<div class="topbar">
-  <div class="topbar-left">
-    <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
-    <div class="brand-title"><span>🌿</span> Smart Life</div>
-  </div>
+<!-- Header -->
+<header>
+  <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+  <div class="brand-title">🌿 Smart Life</div>
   <button class="lock-btn" onclick="lockApp()">🔒 লক</button>
-</div>
+</header>
 
 <div class="container">
 
-  <!-- HOME VIEW: All Live Animated Project Cards -->
-  <div id="homeView" class="view-section active">
-    
-    <div class="project-card theme-solar" onclick="openProject('solar')">
-      <div class="card-info">
-        <h2>☀️ সোলার প্রজেক্ট</h2>
-        <p>প্যানেল, ইনভার্টার, ব্যাটারি ব্র্যান্ড, ক্যালকুলেটর ও কেনাকাটার হিস্ট্রি</p>
+  <!-- HOME VIEW -->
+  <div id="view-home">
+    <div class="home-grid">
+      <div class="live-card card-solar" onclick="navigate('solar')">
+        <div class="scene-stage">
+          <span class="anim-sun">☀️</span>
+          <span class="anim-bolt">⚡🔋</span>
+        </div>
+        <div>
+          <h3>সোলার প্রজেক্ট ও ক্যালকুলেটর</h3>
+          <p>লোড হিসাব, প্যানেল, ইনভার্টার, ব্যাটারি ও ব্রেকার-কেবল গাইড</p>
+        </div>
       </div>
-      <div class="anim-stage">
-        <span class="sun-spin">☀️</span>
-        <span class="bolt-pulse">⚡</span>
+
+      <div class="live-card card-duck" onclick="navigate('duck')">
+        <div class="scene-stage">
+          <span class="anim-swim">🦆🦢</span>
+        </div>
+        <div>
+          <h3>হাঁসের খামার</h3>
+          <p>ডিম, খাবার ও লাভ-ক্ষতির হিসাব</p>
+        </div>
+      </div>
+
+      <div class="live-card card-cow" onclick="navigate('cow')">
+        <div class="scene-stage">
+          <span class="anim-walk">🐄🌿</span>
+        </div>
+        <div>
+          <h3>গরুর খামার</h3>
+          <p>দুধ, খাদ্য ও পরিচর্যা হিসাব</p>
+        </div>
+      </div>
+
+      <div class="live-card card-chicken" onclick="navigate('chicken')">
+        <div class="scene-stage">
+          <span class="anim-walk">🐓🐤</span>
+        </div>
+        <div>
+          <h3>মুরগির খামার</h3>
+          <p>ব্রয়লার, লেয়ার ও দেশি মুরগি</p>
+        </div>
+      </div>
+
+      <div class="live-card card-fish" onclick="navigate('fish')">
+        <div class="scene-stage">
+          <span class="anim-swim">🐟🫧</span>
+        </div>
+        <div>
+          <h3>মাছের খামার</h3>
+          <p>পোনা, পুকুর ও ফিড হিসাব</p>
+        </div>
+      </div>
+
+      <div class="live-card card-pigeon" onclick="navigate('pigeon')">
+        <div class="scene-stage">
+          <span class="anim-fly">🕊️☁️</span>
+        </div>
+        <div>
+          <h3>কবুতরের খামার</h3>
+          <p>জোড়া, বাচ্চা ও খাবারের হিসাব</p>
+        </div>
       </div>
     </div>
-
-    <div class="project-card theme-duck" onclick="openProject('duck')">
-      <div class="card-info">
-        <h2>🦆 হাঁসের খামার</h2>
-        <p>ডিম উৎপাদন, খাবার ও দৈনিক আয়-ব্যয়ের হিস্ট্রি</p>
-      </div>
-      <div class="anim-stage">
-        <span class="duck-walk1">🦆</span>
-        <span class="duck-walk2">🦢</span>
-        <div class="water-wave"></div>
-      </div>
-    </div>
-
-    <div class="project-card theme-cow" onclick="openProject('cow')">
-      <div class="card-info">
-        <h2>🐄 গরুর খামার</h2>
-        <p>দুধ উৎপাদন, দানাদার খাবার, চিকিৎসা ও লাভ-ক্ষতির হিস্ট্রি</p>
-      </div>
-      <div class="anim-stage">
-        <span class="cow-move">🐄</span>
-        <span class="grass-sway">🌿</span>
-      </div>
-    </div>
-
-    <div class="project-card theme-chicken" onclick="openProject('chicken')">
-      <div class="card-info">
-        <h2>🐔 মুরগির খামার</h2>
-        <p>ব্রয়লার ও লেয়ার মুরগি ব্যবস্থাপনা ও খরচের হিস্ট্রি</p>
-      </div>
-      <div class="anim-stage">
-        <span class="hen-move">🐔</span>
-        <span class="chick-hop">🐤</span>
-      </div>
-    </div>
-
-    <div class="project-card theme-fish" onclick="openProject('fish')">
-      <div class="card-info">
-        <h2>🐟 মাছের খামার</h2>
-        <p>পুকুর প্রস্তুতি, পোনা মজুদ, দৈনিক খাদ্য ও বিক্রির হিস্ট্রি</p>
-      </div>
-      <div class="anim-stage">
-        <span class="fish-swim">🐟</span>
-        <span class="bubble1">🫧</span>
-        <span class="bubble2">🫧</span>
-      </div>
-    </div>
-
-    <div class="project-card theme-pigeon" onclick="openProject('pigeon')">
-      <div class="card-info">
-        <h2>🕊️ কবুতরের খামার</h2>
-        <p>জোড়া, বাচ্চা উৎপাদন ও খাবারের হিসাবের হিস্ট্রি</p>
-      </div>
-      <div class="anim-stage">
-        <span class="dove-fly">🕊️</span>
-        <span class="sparkle">✨</span>
-      </div>
-    </div>
-
   </div>
 
-  <!-- PROJECT DETAIL VIEW -->
-  <div id="projectView" class="view-section">
-    <div class="back-bar">
-      <button class="back-btn" onclick="goHome()">← হোম পেজ</button>
-      <strong id="projectHeaderTitle" style="color:#047857; font-size:16px;">সোলার প্রজেক্ট</strong>
+  <!-- SOLAR VIEW -->
+  <div id="view-solar" class="hidden">
+    <button class="back-btn" onclick="navigate('home')">← হোম পেজে ফিরুন</button>
+
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="switchSolarTab('calc', this)">🧮 লোড ক্যালকুলেটর</div>
+      <div class="sub-tab" onclick="switchSolarTab('parts', this)">🔌 কেবল, ব্রেকার ও পার্টস</div>
+      <div class="sub-tab" onclick="switchSolarTab('brands', this)">🏭 প্যানেল, ইনভার্টার ও ব্যাটারি</div>
+      <div class="sub-tab" onclick="switchSolarTab('guide', this)">🌍 সোলার কেন জরুরি?</div>
     </div>
 
-    <!-- Solar Specific Sub-Tabs -->
-    <div id="solarTabs" class="sub-tabs" style="display:none;">
-      <button class="sub-tab active" onclick="switchSolarTab('history', this)">📜 হিসাব ও হিস্ট্রি</button>
-      <button class="sub-tab" onclick="switchSolarTab('calc', this)">🧮 সোলার ক্যালকুলেটর</button>
-      <button class="sub-tab" onclick="switchSolarTab('brands', this)">🏭 ব্র্যান্ড ও গাইড</button>
-    </div>
-
-    <!-- TAB 1: Entry + History (Works for ALL projects including Solar, Duck, Cow, Chicken, Fish, Pigeon) -->
-    <div id="tabHistory">
+    <!-- TAB 1: SOLAR LOAD CALCULATOR -->
+    <div id="solar-tab-calc">
       <div class="box">
-        <h3 id="entryFormTitle">➕ নতুন হিসাব / তথ্য যোগ করুন</h3>
-        <input type="hidden" id="editIndex" value="-1">
-        <div class="grid-2">
-          <div class="form-row">
-            <label>ক্যাটাগরি / বিবরণ</label>
-            <input type="text" id="itemTitle" placeholder="যেমন: প্যানেল / খাবার / ডিম বিক্রি">
-          </div>
-          <div class="form-row">
-            <label>ব্র্যান্ড / নোট (ঐচ্ছিক)</label>
-            <input type="text" id="itemNote" placeholder="যেমন: Jinko / ৫০ কেজি">
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="form-row">
-            <label>ধরন</label>
-            <select id="itemType">
-              <option value="expense">💸 খরচ / কেনাকাটা</option>
-              <option value="income">💰 আয় / বিক্রি</option>
-              <option value="note">📝 নোট / রিসার্চ</option>
-            </select>
-          </div>
-          <div class="form-row">
-            <label>পরিমাণ / টাকা (৳ বা RM)</label>
-            <input type="text" id="itemAmount" placeholder="যেমন: 15000 ৳">
-          </div>
-        </div>
-        <button class="primary-btn" onclick="saveRecord()">💾 সেভ করুন ও হিস্ট্রিতে রাখুন</button>
-      </div>
-
-      <div class="box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0;">📜 সংরক্ষিত হিস্ট্রি</h3>
-          <span id="historyCount" style="font-size:12px; background:#ecfdf5; color:#047857; padding:3px 9px; border-radius:12px; font-weight:700;">0 টি</span>
-        </div>
-        <div id="historyContainer"></div>
-      </div>
-    </div>
-
-    <!-- TAB 2: Solar Smart Calculator -->
-    <div id="tabCalc" style="display:none;">
-      <div class="box">
-        <h3>🧮 স্মার্ট সোলার ও লোড ক্যালকুলেটর</h3>
+        <h3>⚡ ঘরের লোড ও যন্ত্রপাতি নির্বাচন করুন</h3>
         <div id="applianceList"></div>
 
-        <!-- Custom Appliance -->
         <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-          <label style="font-size:12.5px; font-weight:700; color:#047857;">➕ কাস্টম যন্ত্র যোগ করুন (নিজের মতো):</label>
-          <div class="grid-2" style="margin-top:6px;">
+          <label>➕ কাস্টম যন্ত্র যোগ করুন (নিজের পছন্দমতো)</label>
+          <div class="grid-2">
             <input type="text" id="customAppName" placeholder="যন্ত্রের নাম (যেমন: পানির পাম্প)">
-            <input type="number" id="customAppWatt" placeholder="কত ওয়াট (Watt)?">
+            <input type="number" id="customAppWatt" placeholder="ওয়াট (Watt) লিখুন">
           </div>
-        </div>
-
-        <!-- Brand Selection with Custom Option -->
-        <div class="grid-2" style="margin-top:12px;">
-          <div class="form-row">
-            <label>প্যানেল ব্র্যান্ড</label>
-            <select id="calcPanelBrand" onchange="toggleCustomBrand('calcPanelBrand', 'customPanelInput')">
-              <option value="Jinko Solar (N-Type)">Jinko Solar</option>
-              <option value="AIKO Solar (ABC)">AIKO Solar</option>
-              <option value="LONGi Hi-MO">LONGi Solar</option>
-              <option value="Trina Vertex">Trina Solar</option>
-              <option value="Canadian Solar">Canadian Solar</option>
-              <option value="CUSTOM">✍️ অন্য ব্র্যান্ড লিখুন...</option>
-            </select>
-            <input type="text" id="customPanelInput" placeholder="প্যানেল ব্র্যান্ডের নাম" style="display:none; margin-top:5px;">
-          </div>
-          <div class="form-row">
-            <label>ইনভার্টার ব্র্যান্ড</label>
-            <select id="calcInvBrand" onchange="toggleCustomBrand('calcInvBrand', 'customInvInput')">
-              <option value="PowMr Hybrid">PowMr (সাশ্রয়ী)</option>
-              <option value="Sumry / Must">Sumry / Must</option>
-              <option value="Growatt Smart">Growatt (মধ্যবিত্ত)</option>
-              <option value="SRNE Hybrid">SRNE Hybrid</option>
-              <option value="Deye Hybrid">Deye (প্রিমিয়াম)</option>
-              <option value="CUSTOM">✍️ অন্য ব্র্যান্ড লিখুন...</option>
-            </select>
-            <input type="text" id="customInvInput" placeholder="ইনভার্টার ব্র্যান্ডের নাম" style="display:none; margin-top:5px;">
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="form-row">
-            <label>ব্যাটারি ব্র্যান্ড</label>
-            <select id="calcBatBrand" onchange="toggleCustomBrand('calcBatBrand', 'customBatInput')">
-              <option value="Rahimafrooz Tall Tubular">Rahimafrooz</option>
-              <option value="Hamko Tubular">Hamko</option>
-              <option value="Eastern e-Max">Eastern e-Max</option>
-              <option value="LiFePO4 Lithium">LiFePO4 লিথিয়াম</option>
-              <option value="CUSTOM">✍️ অন্য ব্র্যান্ড লিখুন...</option>
-            </select>
-            <input type="text" id="customBatInput" placeholder="ব্যাটারি ব্র্যান্ডের নাম" style="display:none; margin-top:5px;">
-          </div>
-          <div class="form-row">
-            <label>ব্যাকআপ সময় (ঘণ্টা)</label>
-            <input type="number" id="backupHours" value="4" min="1" max="24">
-          </div>
-        </div>
-
-        <button class="primary-btn" onclick="calculateSolar()">⚡ হিসাব বের করুন ও হিস্ট্রিতে সেভ করুন</button>
-        <div id="calcOutput" class="result-banner" style="display:none;"></div>
-      </div>
-    </div>
-
-    <!-- TAB 3: Solar Brands & Guide -->
-    <div id="tabBrands" style="display:none;">
-      <div class="box">
-        <h3>☀️ বিশ্বসেরা সোলার প্যানেল (ক্লিক করুন)</h3>
-        <div class="brand-grid">
-          <div class="brand-card" onclick="showBrandDetail('Jinko Solar', 'চীন (বিশ্বের ১ নম্বর)', '২২.৫% - ২৩.২% (N-Type TOPCon)', 'খুব কম (বছরে মাত্র ০.৪% লস)', 'তীব্র রোদেও ভালো আউটপুট দেয় এবং বাংলাদেশের আবহাওয়ার জন্য সবচেয়ে জনপ্রিয় ও টেকসই।')">
-            <span class="brand-badge">Tier-1</span><h4>Jinko Solar</h4><p style="font-size:11.5px; color:#64748b;">N-Type TOPCon</p>
-          </div>
-          <div class="brand-card" onclick="showBrandDetail('AIKO Solar', 'চীন (প্রিমিয়াম টেকনোলজি)', '২৩.৬% - ২৪.২% (ABC সেল)', 'সর্বনিম্ন পাওয়ার লস', 'আংশিক ছায়া পড়লেও বিদ্যুৎ উৎপাদন চালু রাখে; যাদের ছাদে জায়গা কম তাদের জন্য সেরা।')">
-            <span class="brand-badge">Top Efficiency</span><h4>AIKO Solar</h4><p style="font-size:11.5px; color:#64748b;">২৪%+ দক্ষতা</p>
-          </div>
-          <div class="brand-card" onclick="showBrandDetail('LONGi Solar', 'চীন', '২২.৩% - ২২.৮% (Hi-MO 6)', 'খুব কম লস', 'দীর্ঘ ২৫-৩০ বছর স্থায়িত্ব ও কম আলোতে চমৎকার চার্জিং ক্ষমতার জন্য বিখ্যাত।')">
-            <span class="brand-badge">Tier-1</span><h4>LONGi Solar</h4><p style="font-size:11.5px; color:#64748b;">Hi-MO সিরিজ</p>
-          </div>
-          <div class="brand-card" onclick="showBrandDetail('Trina Solar', 'চীন', '২২.০% - ২২.৫% (Vertex)', 'কম পাওয়ার লস', 'বাজেটের মধ্যে হাই-ওয়াটেজ (৬০০W-৭০০W) প্যানেলের জন্য দারুণ নির্ভরযোগ্য।')">
-            <span class="brand-badge">Value</span><h4>Trina Solar</h4><p style="font-size:11.5px; color:#64748b;">Vertex সিরিজ</p>
-          </div>
+          <button class="btn-main" style="padding:9px; font-size:14px;" onclick="addCustomAppliance()">কাস্টম লোড যোগ করুন</button>
         </div>
       </div>
 
       <div class="box">
-        <h3>⚡ ইনভার্টার ও ব্যাটারি গাইড (ক্লিক করুন)</h3>
-        <div class="brand-grid">
-          <div class="brand-card" onclick="showBrandDetail('PowMr / Sumry', 'সাশ্রয়ী বাজেট (গরিব ও মধ্যবিত্ত)', '৯৩% - ৯৫% দক্ষতা', 'ব্যাটারি ছাড়াও দিনে সরাসরি সোলারে চলে', 'কম খরচে বাড়ির লাইট, ফ্যান ও ফ্রিজ চালানোর জন্য সেরা হাইব্রিড ইনভার্টার।')">
-            <span class="brand-badge">সাশ্রয়ী</span><h4>PowMr / Sumry</h4><p style="font-size:11.5px; color:#64748b;">বাজেট হাইব্রিড</p>
+        <h3>🏷️ পছন্দের ব্র্যান্ড ও ব্যাকআপ সময় নির্বাচন</h3>
+        <label>ব্যাকআপ সময় (ঘণ্টা)</label>
+        <input type="number" id="backupHours" value="4" min="1" max="24" onchange="calculateSolar()">
+
+        <label>সোলার প্যানেল ব্র্যান্ড</label>
+        <select id="selPanelBrand" onchange="toggleCustomInput('selPanelBrand','custPanelBrand'); calculateSolar();">
+          <option value="Jinko Solar (Tiger Neo N-Type)">Jinko Solar (Tiger Neo N-Type)</option>
+          <option value="AIKO Solar (ABC High Efficiency)">AIKO Solar (ABC High Efficiency)</option>
+          <option value="LONGi Solar (Hi-MO 6)">LONGi Solar (Hi-MO 6)</option>
+          <option value="Trina Solar (Vertex S+)">Trina Solar (Vertex S+)</option>
+          <option value="Canadian Solar">Canadian Solar</option>
+          <option value="JA Solar">JA Solar</option>
+          <option value="custom">✍️ অন্য ব্র্যান্ডের নাম লিখুন...</option>
+        </select>
+        <input type="text" id="custPanelBrand" class="hidden" placeholder="প্যানেল ব্র্যান্ডের নাম লিখুন" oninput="calculateSolar()">
+
+        <label>ইনভার্টার ব্র্যান্ড</label>
+        <select id="selInvBrand" onchange="toggleCustomInput('selInvBrand','custInvBrand'); calculateSolar();">
+          <option value="PowMr Hybrid Inverter">PowMr Hybrid (সাশ্রয়ী ও জনপ্রিয়)</option>
+          <option value="Sumry / Must Inverter">Sumry / Must (বাজেট ফ্রেন্ডলি)</option>
+          <option value="Growatt / SRNE">Growatt / SRNE (মধ্যবিত্ত ও টেকসই)</option>
+          <option value="Deye Hybrid Inverter">Deye Hybrid (প্রিমিয়াম ও নেট মিটারিং)</option>
+          <option value="Huawei / Sungrow">Huawei / Sungrow (ইন্ডাস্ট্রিয়াল)</option>
+          <option value="custom">✍️ অন্য ব্র্যান্ডের নাম লিখুন...</option>
+        </select>
+        <input type="text" id="custInvBrand" class="hidden" placeholder="ইনভার্টার ব্র্যান্ডের নাম লিখুন" oninput="calculateSolar()">
+
+        <label>ব্যাটারি ব্র্যান্ড</label>
+        <select id="selBatBrand" onchange="toggleCustomInput('selBatBrand','custBatBrand'); calculateSolar();">
+          <option value="Rahimafrooz Tall Tubular">Rahimafrooz (টল টিউবুলার সোলার)</option>
+          <option value="Hamko Solar Tubular">Hamko (সোলার টিউবুলার)</option>
+          <option value="Eastern e-Max">Eastern e-Max</option>
+          <option value="LiFePO4 Lithium Battery">LiFePO4 লিথিয়াম ব্যাটারি (দীর্ঘস্থায়ী)</option>
+          <option value="custom">✍️ অন্য ব্র্যান্ডের নাম লিখুন...</option>
+        </select>
+        <input type="text" id="custBatBrand" class="hidden" placeholder="ব্যাটারি ব্র্যান্ডের নাম লিখুন" oninput="calculateSolar()">
+
+        <div class="result-banner" id="solarCalcResult"></div>
+        <button class="btn-main" style="margin-top:12px; background:#d97706;" onclick="saveSolarCalcHistory()">💾 এই হিসাবটি হিস্ট্রিতে সেভ করুন</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: ACCESSORIES, CABLES, BREAKERS & SWITCHES -->
+    <div id="solar-tab-parts" class="hidden">
+      <div class="box">
+        <h3>🔌 সোলার কেবল, ব্রেকার, ATS ও আনুষঙ্গিক পার্টস</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">প্রতিটি যন্ত্রাংশের পছন্দের ব্র্যান্ড, অ্যাম্পিয়ার/সাইজ এবং দাম সেট করে মোট হিসাব বের করুন।</p>
+        <div id="accessoriesContainer"></div>
+
+        <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+          <label>➕ অতিরিক্ত পার্টস যোগ করুন (কাস্টম)</label>
+          <div class="grid-2">
+            <input type="text" id="custPartName" placeholder="পার্টসের নাম (যেমন: লুপ/হিট সিংক)">
+            <input type="text" id="custPartBrand" placeholder="ব্র্যান্ড (যেমন: TOMZN / Walton)">
           </div>
-          <div class="brand-card" onclick="showBrandDetail('Growatt / Deye', 'মধ্যবিত্ত ও প্রিমিয়াম নেট মিটারিং', '৯৭.৬% দক্ষতা', 'খুবই কম লস, IP65 ওয়াটারপ্রুফ', 'সরকারি গ্রিডে বিদ্যুৎ বিক্রি (Net Metering) ও ভারী লোডের জন্য দীর্ঘমেয়াদী সমাধান।')">
-            <span class="brand-badge">স্মার্ট গ্রিড</span><h4>Growatt / Deye</h4><p style="font-size:11.5px; color:#64748b;">নেট মিটারিং</p>
+          <div class="grid-2">
+            <input type="text" id="custPartSpec" placeholder="অ্যাম্পিয়ার/সাইজ (যেমন: 32A / 8mm)">
+            <input type="number" id="custPartPrice" placeholder="দাম (টাকায়)">
           </div>
-          <div class="brand-card" onclick="showBrandDetail('Rahimafrooz / Hamko', 'বাংলাদেশি টল টিউবুলার ব্যাটারি', '১৫০০+ সাইকেল লাইফ', 'সোলার চার্জিংয়ের জন্য বিশেষভাবে তৈরি', 'গাড়ির ব্যাটারি বা সাধারণ ফ্ল্যাট প্লেট ব্যাটারির বদলে সোলারে অবশ্যই Tall Tubular ব্যাটারি ব্যবহার করবেন।')">
-            <span class="brand-badge">বাংলাদেশ</span><h4>Rahimafrooz / Hamko</h4><p style="font-size:11.5px; color:#64748b;">Tall Tubular</p>
-          </div>
-          <div class="brand-card" onclick="showBrandDetail('LiFePO4 লিথিয়াম', 'আধুনিক লিথিয়াম আয়রন ফসফেট', '৪০০০ - ৬০০০ সাইকেল (১০+ বছর)', 'পানি দেওয়ার ঝামেলা নেই, দ্রুত চার্জ হয়', 'শুরুতে দাম কিছুটা বেশি হলেও দীর্ঘমেয়াদে সবচেয়ে সাশ্রয়ী ও নিরাপদ ব্যাটারি।')">
-            <span class="brand-badge">১০ বছর লাইফ</span><h4>LiFePO4 Lithium</h4><p style="font-size:11.5px; color:#64748b;">মেইনটেন্যান্স ফ্রি</p>
-          </div>
+          <button class="btn-main" style="padding:9px; font-size:14px;" onclick="addCustomAccessory()">তালিকায় যোগ করুন</button>
+        </div>
+
+        <div class="result-banner" id="accessorySummary"></div>
+        <button class="btn-main" style="margin-top:12px; background:#0f766e;" onclick="saveAccessoryHistory()">💾 পার্টসের এই হিসাবটি সেভ করুন</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: BRANDS & DETAILED REVIEWS -->
+    <div id="solar-tab-brands" class="hidden">
+      <div class="box">
+        <h3>☀️ বিশ্বসেরা সোলার প্যানেল ব্র্যান্ড (ক্লিক করে বিস্তারিত দেখুন)</h3>
+        <div class="brand-grid" id="panelBrandCards"></div>
+      </div>
+      <div class="box">
+        <h3>⚡ ইনভার্টার ব্র্যান্ড (বাজেট ও ব্যবহার ভেদে)</h3>
+        <div class="brand-grid" id="inverterBrandCards"></div>
+      </div>
+      <div class="box">
+        <h3>🔋 বাংলাদেশের ব্যাটারি কোম্পানি ও ব্যবহার গাইড</h3>
+        <div class="brand-grid" id="batteryBrandCards"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SOLAR AWARENESS GUIDE -->
+    <div id="solar-tab-guide" class="hidden">
+      <div class="box">
+        <h3>🌍 ভবিষ্যতের গ্রিন এনার্জি: সোলার কেন জরুরি?</h3>
+        <p style="font-size:14px; line-height:1.6; color:#334155; margin-bottom:10px;">
+          বাংলাদেশে জলবায়ু পরিবর্তন ও তীব্র তাপপ্রবাহের কারণে বিদ্যুতের চাহিদা দ্রুত বাড়ছে। জীবাশ্ম জ্বালানি (গ্যাস ও কয়লা) ব্যয়বহুল এবং পরিবেশের জন্য ক্ষতিকর। একবার সোলার প্যানেল বসালে টানা <strong>২৫ থেকে ৩০ বছর</strong> সূর্যের আলো থেকে সম্পূর্ণ বিনামূল্যে বিদ্যুৎ পাওয়া যায়।
+        </p>
+        <div style="background:#ecfdf5; padding:12px; border-radius:12px; margin-bottom:10px;">
+          <strong>💡 মধ্যবিত্ত পরিবারের জন্য সাশ্রয়ী সমাধান:</strong>
+          <ul style="margin-left:18px; margin-top:6px; font-size:13px; line-height:1.6;">
+            <li><strong>ছোট প্যাকেজ (২৫,০০০ - ৪০,০০০ টাকা):</strong> ৩টি ফ্যান, ৫টি লাইট ও রাউটার চালানোর জন্য আদর্শ।</li>
+            <li><strong>মিডিয়াম হাইব্রিড প্যাকেজ (৮৫,০০০ - ১,৩০,০০০ টাকা):</strong> ফ্যান, লাইট, টিভি ও ইনভার্টার ফ্রিজ চালিয়ে মাসিক বিদ্যুৎ বিল ৬০-৭০% কমানো সম্ভব।</li>
+            <li><strong>নেট মিটারিং (Net Metering):</strong> দিনের বাড়তি বিদ্যুৎ জাতীয় গ্রিডে দিয়ে বিদ্যুৎ বিল শূন্যের কোঠায় নামিয়ে আনা যায়।</li>
+          </ul>
         </div>
       </div>
     </div>
 
+    <!-- SOLAR SAVED HISTORY -->
+    <div class="box">
+      <h3>🕒 সোলার প্রজেক্ট সংরক্ষিত হিস্ট্রি</h3>
+      <div id="history-solar"></div>
+    </div>
   </div>
+
+  <!-- FARM VIEWS (DUCK, COW, CHICKEN, FISH, PIGEON) -->
+  <div id="view-farm" class="hidden">
+    <button class="back-btn" onclick="navigate('home')">← হোম পেজে ফিরুন</button>
+    <div class="box">
+      <h3 id="farmTitle">🦆 খামারের হিসাব ও তথ্য</h3>
+      <label>বিবরণ / কাজের ধরন</label>
+      <input type="text" id="farmDesc" placeholder="যেমন: খাবার ক্রয়, বাচ্চা ক্রয় বা ডিম/মাছ বিক্রি">
+      <div class="grid-2">
+        <div>
+          <label>খরচ (টাকা)</label>
+          <input type="number" id="farmExpense" placeholder="0">
+        </div>
+        <div>
+          <label>আয় / বিক্রি (টাকা)</label>
+          <input type="number" id="farmIncome" placeholder="0">
+        </div>
+      </div>
+      <button class="btn-main" onclick="saveFarmRecord()">💾 হিসাব সেভ করুন</button>
+    </div>
+
+    <div class="box">
+      <h3>🕒 এই খামারের সংরক্ষিত হিস্ট্রি</h3>
+      <div id="farmSummaryBanner" style="margin-bottom:10px; font-weight:bold; color:var(--primary);"></div>
+      <div id="history-farm"></div>
+    </div>
+  </div>
+
 </div>
 
-<!-- Brand Detail Modal -->
-<div id="brandModal" class="modal" onclick="if(event.target===this) closeBrandModal()">
-  <div class="modal-box">
-    <h3 id="modalTitle" style="color:#047857; margin-bottom:10px;"></h3>
-    <p id="modalBody" style="font-size:14px; line-height:1.6; color:#334155;"></p>
-    <button class="primary-btn" style="margin-top:16px;" onclick="closeBrandModal()">বন্ধ করুন</button>
+<!-- Detail Modal -->
+<div id="detailModal" onclick="closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3 id="modalTitle" style="color:var(--primary); margin-bottom:8px;"></h3>
+    <div id="modalBody" style="font-size:14px; line-height:1.6; color:#334155;"></div>
+    <button class="btn-main" style="margin-top:14px; padding:10px;" onclick="document.getElementById('detailModal').style.display='none'">বন্ধ করুন</button>
   </div>
 </div>
 
 <script>
-  const PROJECT_NAMES = {
-    solar: '☀️ সোলার প্রজেক্ট',
-    duck: '🦆 হাঁসের খামার',
-    cow: '🐄 গরুর খামার',
-    chicken: '🐔 মুরগির খামার',
-    fish: '🐟 মাছের খামার',
-    pigeon: '🕊️ কবুতরের খামার'
-  };
-
-  const APPLIANCES = [
-    { id: 'led', name: 'LED লাইট (১৫W)', watt: 15, qty: 4 },
-    { id: 'fan', name: 'সিলিং ফ্যান (৭৫W)', watt: 75, qty: 2 },
-    { id: 'bldc', name: 'BLDC স্মার্ট ফ্যান (৩০W)', watt: 30, qty: 0 },
-    { id: 'tv', name: 'স্মার্ট টিভি (৮০W)', watt: 80, qty: 1 },
-    { id: 'router', name: 'ওয়াইফাই রাউটার (১৫W)', watt: 15, qty: 1 },
-    { id: 'fridge', name: 'ইনভার্টার ফ্রিজ (১৫০W)', watt: 150, qty: 1 },
-    { id: 'pc', name: 'ল্যাপটপ / পিসি (১২০W)', watt: 120, qty: 0 },
-    { id: 'ac', name: 'ইনভার্টার এসি ১ টন (১০০০W)', watt: 1000, qty: 0 }
-  ];
-
-  let currentProject = 'solar';
-
-  // Init App
-  window.onload = function() {
-    checkAuthStatus();
-    renderAppliances();
-  };
-
-  function checkAuthStatus() {
+  // --- AUTHENTICATION (SESSION BASED LOCK) ---
+  function initAuth() {
     const savedPass = localStorage.getItem('smart_app_pass');
-    const savedName = localStorage.getItem('smart_app_user') || 'বন্ধু';
-    document.getElementById('userGreeting').innerText = 'স্বাগতম, ' + savedName + '!';
+    const savedName = localStorage.getItem('smart_app_name');
+    const isUnlocked = sessionStorage.getItem('smart_app_unlocked');
+
+    if (savedName) {
+      document.getElementById('userNameInput').value = savedName;
+      document.getElementById('drawerUserName').innerText = savedName;
+    }
 
     if (!savedPass) {
-      document.getElementById('authTitle').innerText = 'নতুন পাসওয়ার্ড সেট করুন';
-      document.getElementById('authSubtitle').innerText = 'নিরাপত্তার জন্য ৬ থেকে ৩০ অক্ষরের পাসওয়ার্ড দিন';
-      document.getElementById('nameGroup').style.display = 'block';
-      document.getElementById('authScreen').style.display = 'flex';
-    } else if (sessionStorage.getItem('smart_unlocked') !== 'true') {
-      document.getElementById('authTitle').innerText = 'Smart Life লগইন';
-      document.getElementById('authSubtitle').innerText = 'স্বাগতম ' + savedName + '! পাসওয়ার্ড দিন';
-      document.getElementById('nameGroup').style.display = 'none';
-      document.getElementById('authScreen').style.display = 'flex';
+      document.getElementById('authSubtitle').innerText = 'নতুন নাম ও ৬-৩০ অক্ষরের পাসওয়ার্ড সেট করুন';
+    } else if (isUnlocked === 'true') {
+      document.getElementById('authScreen').style.display = 'none';
     }
   }
 
   function handleAuth() {
-    const savedPass = localStorage.getItem('smart_app_pass');
+    const name = document.getElementById('userNameInput').value.trim() || 'Saiful Islam';
     const pass = document.getElementById('passInput').value.trim();
+    const savedPass = localStorage.getItem('smart_app_pass');
+
     if (pass.length < 6 || pass.length > 30) {
       alert('পাসওয়ার্ড অবশ্যই ৬ থেকে ৩০ অক্ষরের মধ্যে হতে হবে!');
       return;
     }
+
     if (!savedPass) {
-      const name = document.getElementById('setupName').value.trim() || 'বন্ধু';
       localStorage.setItem('smart_app_pass', pass);
-      localStorage.setItem('smart_app_user', name);
-      sessionStorage.setItem('smart_unlocked', 'true');
+      localStorage.setItem('smart_app_name', name);
+      sessionStorage.setItem('smart_app_unlocked', 'true');
+      document.getElementById('drawerUserName').innerText = name;
       document.getElementById('authScreen').style.display = 'none';
-      document.getElementById('userGreeting').innerText = 'স্বাগতম, ' + name + '!';
     } else {
       if (pass === savedPass) {
-        sessionStorage.setItem('smart_unlocked', 'true');
+        localStorage.setItem('smart_app_name', name);
+        sessionStorage.setItem('smart_app_unlocked', 'true');
+        document.getElementById('drawerUserName').innerText = name;
         document.getElementById('authScreen').style.display = 'none';
-        document.getElementById('passInput').value = '';
       } else {
-        alert('ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।');
+        alert('ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ড দিন অথবা নিচে রিসেট করুন।');
       }
     }
   }
 
-  function lockApp() {
-    sessionStorage.removeItem('smart_unlocked');
-    toggleDrawer(false);
-    checkAuthStatus();
-  }
-
-  function resetPassPrompt() {
-    if (confirm('নতুন পাসওয়ার্ড সেট করতে চান? আপনার আগের কোনো হিসাব মুছবে না।')) {
+  function resetPassword() {
+    if (confirm('নতুন পাসওয়ার্ড সেট করতে চান? (আপনার সেভ করা কোনো হিসাব মুছবে না)')) {
       localStorage.removeItem('smart_app_pass');
-      sessionStorage.removeItem('smart_unlocked');
-      checkAuthStatus();
+      sessionStorage.removeItem('smart_app_unlocked');
+      document.getElementById('passInput').value = '';
+      document.getElementById('authSubtitle').innerText = 'নতুন ৬-৩০ অক্ষরের পাসওয়ার্ড সেট করুন';
     }
   }
+
+  function lockApp() {
+    sessionStorage.removeItem('smart_app_unlocked');
+    document.getElementById('passInput').value = '';
+    document.getElementById('authScreen').style.display = 'flex';
+  }
+
+  // --- NAVIGATION ---
+  let currentFarmType = 'duck';
+  const farmNames = {
+    duck: '🦆 হাঁসের খামার',
+    cow: '🐄 গরুর খামার',
+    chicken: '🐓 মুরগির খামার',
+    fish: '🐟 মাছের খামার',
+    pigeon: '🕊️ কবুতরের খামার'
+  };
 
   function toggleDrawer(open) {
     document.getElementById('sideDrawer').classList.toggle('open', open);
     document.getElementById('drawerOverlay').style.display = open ? 'block' : 'none';
   }
 
-  function goHome() {
+  function navigate(view) {
     toggleDrawer(false);
-    document.getElementById('projectView').classList.remove('active');
-    document.getElementById('homeView').classList.add('active');
-  }
+    document.getElementById('view-home').classList.add('hidden');
+    document.getElementById('view-solar').classList.add('hidden');
+    document.getElementById('view-farm').classList.add('hidden');
 
-  function openProject(projKey) {
-    currentProject = projKey;
-    toggleDrawer(false);
-    document.getElementById('homeView').classList.remove('active');
-    document.getElementById('projectView').classList.add('active');
-    document.getElementById('projectHeaderTitle').innerText = PROJECT_NAMES[projKey];
-    document.getElementById('editIndex').value = '-1';
-    document.getElementById('entryFormTitle').innerText = '➕ নতুন হিসাব / তথ্য যোগ করুন';
-
-    if (projKey === 'solar') {
-      document.getElementById('solarTabs').style.display = 'flex';
-      switchSolarTab('history', document.querySelectorAll('.sub-tab')[0]);
+    if (view === 'home') {
+      document.getElementById('view-home').classList.remove('hidden');
+    } else if (view === 'solar') {
+      document.getElementById('view-solar').classList.remove('hidden');
+      renderHistory('solar');
     } else {
-      document.getElementById('solarTabs').style.display = 'none';
-      document.getElementById('tabHistory').style.display = 'block';
-      document.getElementById('tabCalc').style.display = 'none';
-      document.getElementById('tabBrands').style.display = 'none';
+      currentFarmType = view;
+      document.getElementById('farmTitle').innerText = farmNames[view];
+      document.getElementById('view-farm').classList.remove('hidden');
+      renderFarmHistory();
     }
-    renderHistory();
   }
 
-  function switchSolarTab(tab, btn) {
-    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    document.getElementById('tabHistory').style.display = tab === 'history' ? 'block' : 'none';
-    document.getElementById('tabCalc').style.display = tab === 'calc' ? 'block' : 'none';
-    document.getElementById('tabBrands').style.display = tab === 'brands' ? 'block' : 'none';
+  function switchSolarTab(tab, el) {
+    document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['calc', 'parts', 'brands', 'guide'].forEach(id => {
+      document.getElementById('solar-tab-' + id).classList.add('hidden');
+    });
+    document.getElementById('solar-tab-' + tab).classList.remove('hidden');
   }
 
-  // History Management per Project
-  function getRecords(proj) {
-    return JSON.parse(localStorage.getItem('smart_records_' + proj) || '[]');
+  function toggleCustomInput(selId, inpId) {
+    const val = document.getElementById(selId).value;
+    document.getElementById(inpId).classList.toggle('hidden', val !== 'custom');
   }
 
-  function saveRecord() {
-    const title = document.getElementById('itemTitle').value.trim();
-    const note = document.getElementById('itemNote').value.trim();
-    const type = document.getElementById('itemType').value;
-    const amount = document.getElementById('itemAmount').value.trim();
-    const editIdx = parseInt(document.getElementById('editIndex').value);
+  // --- SOLAR LOAD CALCULATOR ---
+  let appliances = [
+    { name: 'সিলিং ফ্যান (সাধারণ)', watt: 75, qty: 2 },
+    { name: 'BLDC স্মার্ট ফ্যান', watt: 30, qty: 1 },
+    { name: 'LED লাইট / বাল্ব', watt: 15, qty: 4 },
+    { name: 'স্মার্ট LED টিভি (৩২-৪৩")', watt: 65, qty: 1 },
+    { name: 'ইনভার্টার ফ্রিজ', watt: 130, qty: 1 },
+    { name: 'ওয়াইফাই রাউটার ও ONU', watt: 18, qty: 1 },
+    { name: 'সিসিটিভি ক্যামেরা সেটআপ', watt: 25, qty: 0 },
+    { name: 'ল্যাপটপ / ডেস্কটপ পিসি', watt: 120, qty: 0 },
+    { name: '১ টন ইনভার্টার এসি', watt: 1100, qty: 0 }
+  ];
 
-    if (!title) { alert('অনুগ্রহ করে বিবরণ বা নাম লিখুন!'); return; }
-
-    const records = getRecords(currentProject);
-    const nowStr = new Date().toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' });
-
-    if (editIdx >= 0) {
-      records[editIdx] = { ...records[editIdx], title, note, type, amount, updated: nowStr };
-      document.getElementById('editIndex').value = '-1';
-      document.getElementById('entryFormTitle').innerText = '➕ নতুন হিসাব / তথ্য যোগ করুন';
-    } else {
-      records.unshift({ title, note, type, amount, time: nowStr });
-    }
-
-    localStorage.setItem('smart_records_' + currentProject, JSON.stringify(records));
-    document.getElementById('itemTitle').value = '';
-    document.getElementById('itemNote').value = '';
-    document.getElementById('itemAmount').value = '';
-    renderHistory();
-  }
-
-  function renderHistory() {
-    const records = getRecords(currentProject);
-    document.getElementById('historyCount').innerText = records.length + ' টি';
-    const container = document.getElementById('historyContainer');
-    if (records.length === 0) {
-      container.innerHTML = '<p style="color:#94a3b8; font-size:13px; text-align:center; padding:14px;">এখনো কোনো হিস্ট্রি জমা হয়নি। ওপরের ফর্ম থেকে নতুন হিসাব যোগ করুন।</p>';
-      return;
-    }
-    container.innerHTML = records.map((r, idx) => {
-      const badge = r.type === 'income' ? '💰 আয়' : (r.type === 'expense' ? '💸 খরচ' : '📝 নোট');
-      const borderCol = r.type === 'income' ? '#059669' : (r.type === 'expense' ? '#dc2626' : '#0284c7');
-      return `
-        <div class="hist-item" style="border-left-color:${borderCol};">
-          <div>
-            <div style="font-weight:700; font-size:14.5px; color:#0f172a;">${r.title} ${r.amount ? '— <span style="color:'+borderCol+'">'+r.amount+'</span>' : ''}</div>
-            ${r.note ? `<div style="font-size:12.5px; color:#475569; margin-top:2px;">${r.note}</div>` : ''}
-            <div class="hist-meta">${badge} • 🕒 ${r.time} ${r.updated ? '(আপডেট: '+r.updated+')' : ''}</div>
-          </div>
-          <div class="hist-actions">
-            <button class="btn-edit" onclick="editRecord(${idx})">✏️ এডিট</button>
-            <button class="btn-del" onclick="deleteRecord(${idx})">🗑️</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function editRecord(idx) {
-    const r = getRecords(currentProject)[idx];
-    document.getElementById('itemTitle').value = r.title;
-    document.getElementById('itemNote').value = r.note || '';
-    document.getElementById('itemType').value = r.type;
-    document.getElementById('itemAmount').value = r.amount || '';
-    document.getElementById('editIndex').value = idx;
-    document.getElementById('entryFormTitle').innerText = '✏️ পুরনো হিসাব এডিট করুন';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function deleteRecord(idx) {
-    if (!confirm('এই হিস্ট্রিটি মুছে ফেলতে চান?')) return;
-    const records = getRecords(currentProject);
-    records.splice(idx, 1);
-    localStorage.setItem('smart_records_' + currentProject, JSON.stringify(records));
-    renderHistory();
-  }
-
-  // Calculator Logic
   function renderAppliances() {
     const list = document.getElementById('applianceList');
-    list.innerHTML = APPLIANCES.map((a, i) => `
+    list.innerHTML = appliances.map((item, idx) => `
       <div class="app-row">
         <div>
-          <strong style="font-size:13.5px;">${a.name}</strong>
-          <div style="font-size:11.5px; color:#64748b;">মোট: ${a.watt * a.qty}W</div>
+          <div style="font-weight:600; font-size:14px;">${item.name}</div>
+          <div style="font-size:12px; color:#64748b;">${item.watt} Watt প্রতিটি</div>
         </div>
-        <div class="qty-ctrl">
-          <button class="qty-btn" onclick="changeQty(${i}, -1)">-</button>
-          <span style="font-weight:700; min-width:20px; text-align:center;">${a.qty}</span>
-          <button class="qty-btn" onclick="changeQty(${i}, 1)">+</button>
+        <div class="counter-ctrl">
+          <button class="c-btn" onclick="updateQty(${idx}, -1)">-</button>
+          <span style="font-weight:bold; min-width:20px; text-align:center;">${item.qty}</span>
+          <button class="c-btn" onclick="updateQty(${idx}, 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+    calculateSolar();
+  }
+
+  function updateQty(idx, delta) {
+    appliances[idx].qty = Math.max(0, appliances[idx].qty + delta);
+    renderAppliances();
+  }
+
+  function addCustomAppliance() {
+    const name = document.getElementById('customAppName').value.trim();
+    const watt = parseFloat(document.getElementById('customAppWatt').value);
+    if (!name || isNaN(watt) || watt <= 0) {
+      alert('সঠিক যন্ত্রের নাম ও ওয়াট লিখুন!');
+      return;
+    }
+    appliances.push({ name, watt, qty: 1 });
+    document.getElementById('customAppName').value = '';
+    document.getElementById('customAppWatt').value = '';
+    renderAppliances();
+  }
+
+  function getSelectedBrand(selId, custId) {
+    const sel = document.getElementById(selId).value;
+    if (sel === 'custom') return document.getElementById(custId).value.trim() || 'কাস্টম ব্র্যান্ড';
+    return sel;
+  }
+
+  function calculateSolar() {
+    let totalWatts = 0;
+    appliances.forEach(a => totalWatts += a.watt * a.qty);
+    const hours = parseFloat(document.getElementById('backupHours').value) || 4;
+    const invVA = Math.ceil((totalWatts * 1.3) / 100) * 100;
+    const panelWatts = Math.ceil((totalWatts * 1.4) / 50) * 50;
+    const sysVolt = totalWatts > 1200 ? 24 : (totalWatts > 600 ? 24 : 12);
+    const batAh = Math.ceil((totalWatts * hours) / (sysVolt * 0.8));
+
+    const pBrand = getSelectedBrand('selPanelBrand', 'custPanelBrand');
+    const iBrand = getSelectedBrand('selInvBrand', 'custInvBrand');
+    const bBrand = getSelectedBrand('selBatBrand', 'custBatBrand');
+
+    document.getElementById('solarCalcResult').innerHTML = `
+      <div>📊 <strong>মোট চলমান লোড:</strong> ${totalWatts} Watt</div>
+      <div>⚡ <strong>প্রয়োজনীয় ইনভার্টার:</strong> ${invVA} VA (${sysVolt}V) — <em>${iBrand}</em></div>
+      <div>☀️ <strong>সোলার প্যানেল:</strong> ${panelWatts} Watt — <em>${pBrand}</em></div>
+      <div>🔋 <strong>ব্যাটারি ক্যাপাসিটি:</strong> ${batAh} Ah (${sysVolt}V) — <em>${bBrand}</em></div>
+    `;
+  }
+
+  function saveSolarCalcHistory() {
+    const summary = document.getElementById('solarCalcResult').innerText.replace(/
+/g, ' | ');
+    addRecord('solar', 'লোড ক্যালকুলেটর হিসাব', summary, 0);
+    alert('লোড ক্যালকুলেটরের হিসাব সেভ হয়েছে!');
+  }
+
+  // --- ACCESSORIES, CABLES, BREAKERS & SWITCHES ---
+  const brandOptions = ['TOMZN', 'GEYA', 'Walton', 'Energypac', 'ERO', 'CNC', 'Chint', 'Schneider', 'Tuya Smart', 'BRB Cable', 'BBS Cable', 'Custom'];
+  const ampOptions = ['10A', '16A', '20A', '32A', '40A', '63A', '80A', '100A', '125A', '150A', '200A', '4mm (তার)', '6mm (তার)', '8mm (তার)', '10mm (তার)', '16mm (তার)', 'Standard'];
+
+  let accessories = [
+    { name: 'ATS (অটো ট্রান্সফার সুইচ)', brand: 'TOMZN', amp: '63A', qty: 1, price: 2200 },
+    { name: 'DC MCB ব্রেকার (প্যানেল ও ব্যাটারি)', brand: 'TOMZN', amp: '63A', qty: 2, price: 650 },
+    { name: 'AC MCB ব্রেকার (ইনপুট ও আউটপুট)', brand: 'Walton', amp: '32A', qty: 2, price: 450 },
+    { name: 'RCB / RCCB (লিকেজ প্রোটেকশন)', brand: 'GEYA', amp: '63A', qty: 1, price: 1150 },
+    { name: 'WiFi স্মার্ট ব্রেকার (kWh মিটারসহ)', brand: 'TOMZN', amp: '80A', qty: 1, price: 1650 },
+    { name: 'SPD (বজ্রপাত ও সার্জ প্রোটেক্টর)', brand: 'TOMZN', amp: '40A', qty: 1, price: 950 },
+    { name: 'DC সোলার কেবল / অয়্যার (গজ/মিটার)', brand: 'BRB Cable', amp: '8mm (তার)', qty: 15, price: 140 },
+    { name: 'AC কেবল / মেইন লাইন তার (মিটার)', brand: 'BBS Cable', amp: '6mm (তার)', qty: 10, price: 110 },
+    { name: 'DB বক্স (ডিস্ট্রিবিউশন বোর্ড)', brand: 'Energypac', amp: 'Standard', qty: 2, price: 850 },
+    { name: 'MC4 কানেক্টর ও আর্থিং কিট', brand: 'ERO', amp: 'Standard', qty: 2, price: 400 }
+  ];
+
+  function renderAccessories() {
+    const container = document.getElementById('accessoriesContainer');
+    container.innerHTML = accessories.map((item, idx) => `
+      <div class="acc-row">
+        <div class="acc-header">
+          <span>${item.name}</span>
+          <span style="color:var(--primary);">৳ ${item.qty * item.price}</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label style="font-size:11px;">ব্র্যান্ড</label>
+            <select onchange="updateAcc(${idx}, 'brand', this.value)" style="margin-bottom:4px; padding:6px;">
+              ${brandOptions.map(b => `<option value="${b}" ${item.brand === b ? 'selected' : ''}>${b}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;">অ্যাম্পিয়ার / সাইজ</label>
+            <select onchange="updateAcc(${idx}, 'amp', this.value)" style="margin-bottom:4px; padding:6px;">
+              ${ampOptions.map(a => `<option value="${a}" ${item.amp === a ? 'selected' : ''}>${a}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label style="font-size:11px;">পরিমাণ (Qty)</label>
+            <input type="number" value="${item.qty}" min="0" onchange="updateAcc(${idx}, 'qty', this.value)" style="margin-bottom:0; padding:6px;">
+          </div>
+          <div>
+            <label style="font-size:11px;">একক দাম (টাকা)</label>
+            <input type="number" value="${item.price}" min="0" onchange="updateAcc(${idx}, 'price', this.value)" style="margin-bottom:0; padding:6px;">
+          </div>
+        </div>
+      </div>
+    `).join('');
+    updateAccessorySummary();
+  }
+
+  function updateAcc(idx, field, val) {
+    if (field === 'qty' || field === 'price') val = parseFloat(val) || 0;
+    accessories[idx][field] = val;
+    renderAccessories();
+  }
+
+  function addCustomAccessory() {
+    const name = document.getElementById('custPartName').value.trim();
+    const brand = document.getElementById('custPartBrand').value.trim() || 'Custom';
+    const amp = document.getElementById('custPartSpec').value.trim() || 'Standard';
+    const price = parseFloat(document.getElementById('custPartPrice').value) || 0;
+    if (!name) { alert('পার্টসের নাম লিখুন!'); return; }
+    accessories.push({ name, brand, amp, qty: 1, price });
+    document.getElementById('custPartName').value = '';
+    document.getElementById('custPartBrand').value = '';
+    document.getElementById('custPartSpec').value = '';
+    document.getElementById('custPartPrice').value = '';
+    renderAccessories();
+  }
+
+  function updateAccessorySummary() {
+    let totalCost = 0;
+    let activeItems = 0;
+    accessories.forEach(a => {
+      if (a.qty > 0) {
+        totalCost += a.qty * a.price;
+        activeItems++;
+      }
+    });
+    document.getElementById('accessorySummary').innerHTML = `
+      <div>🧰 <strong>নির্বাচিত মোট আইটেম:</strong> ${activeItems} টি</div>
+      <div>💰 <strong>আনুমানিক মোট পার্টস খরচ:</strong> ৳ ${totalCost.toLocaleString()} টাকা</div>
+    `;
+  }
+
+  function saveAccessoryHistory() {
+    let details = [];
+    let total = 0;
+    accessories.forEach(a => {
+      if (a.qty > 0) {
+        details.push(`${a.name} (${a.brand}, ${a.amp}) x${a.qty} = ৳${a.qty * a.price}`);
+        total += a.qty * a.price;
+      }
+    });
+    addRecord('solar', 'সোলার আনুষঙ্গিক পার্টস ও ব্রেকার', details.join(', '), total);
+    alert('পার্টস ও ব্রেকারের হিসাব সেভ হয়েছে!');
+  }
+
+  // --- BRAND REVIEWS DATA ---
+  const brandData = {
+    panels: [
+      { name: 'Jinko Solar', color: '#16a34a', tag: 'Tier-1 #1', desc: '<strong>উৎপত্তিস্থল:</strong> চীন (বিশ্বের শীর্ষ সোলার নির্মাতা)।<br><strong>দক্ষতা (Efficiency):</strong> ২২.৫% - ২৩.২% (Tiger Neo N-Type)।<br><strong>বিশেষত্ব:</strong> মেঘলা আকাশ ও তীব্র গরমেও কম পাওয়ার লস হয় এবং ২৫-৩০ বছর টেকসই।' },
+      { name: 'AIKO Solar', color: '#0284c7', tag: 'সর্বোচ্চ দক্ষতা', desc: '<strong>উৎপত্তিস্থল:</strong> চীন/জার্মানি প্রযুক্তি।<br><strong>দক্ষতা:</strong> ২৩.৬% - ২৪.২% (ABC সেল প্রযুক্তি)।<br><strong>বিশেষত্ব:</strong> অল্প জায়গায় সবচেয়ে বেশি বিদ্যুৎ উৎপাদন করে এবং ছায়া পড়লেও আউটপুট ভালো দেয়।' },
+      { name: 'LONGi Solar', color: '#dc2626', tag: 'Hi-MO 6', desc: '<strong>উৎপত্তিস্থল:</strong> চীন।<br><strong>দক্ষতা:</strong> ২২.৩% - ২৩.০%।<br><strong>বিশেষত্ব:</strong> বাংলাদেশের আবহাওয়ায় অত্যন্ত টেকসই এবং দীর্ঘমেয়াদী ওয়ারেন্টি পাওয়া যায়।' },
+      { name: 'Trina Solar', color: '#ea580c', tag: 'Vertex S+', desc: '<strong>উৎপত্তিস্থল:</strong> চীন।<br><strong>দক্ষতা:</strong> ২২.০% - ২২.৮%।<br><strong>বিশেষত্ব:</strong> সাশ্রয়ী মূল্যে প্রিমিয়াম বাইফেসিয়াল (দুই পাশ থেকে বিদ্যুৎ উৎপাদনকারী) প্যানেলের জন্য সেরা।' }
+    ],
+    inverters: [
+      { name: 'PowMr Hybrid', color: '#d97706', tag: 'গরিব ও সাশ্রয়ী', desc: '<strong>ক্যাটাগরি:</strong> সাশ্রয়ী ও বাজেট ফ্রেন্ডলি হাইব্রিড ইনভার্টার।<br><strong>বিশেষত্ব:</strong> কম দামে বিল্ট-ইন MPPT চার্জ কন্ট্রোলার ও পিওর সাইন ওয়েভ দেয়। ছোট ও মাঝারি ঘরের লোডের জন্য অত্যন্ত জনপ্রিয়।' },
+      { name: 'Sumry / Must', color: '#0d9488', tag: 'বাজেট সেগমেন্ট', desc: '<strong>ক্যাটাগরি:</strong> সাশ্রয়ী অফ-গ্রিড ইনভার্টার।<br><strong>বিশেষত্ব:</strong> ব্যাটারি ছাড়াও সরাসরি সোলার প্যানেল থেকে দিনের বেলায় লোড চালাতে সক্ষম।' },
+      { name: 'Growatt / SRNE', color: '#2563eb', tag: 'মধ্যবিত্ত সেরা', desc: '<strong>ক্যাটাগরি:</strong> মধ্যবিত্ত ও স্মার্ট হোম।<br><strong>বিশেষত্ব:</strong> মোবাইল অ্যাপ মনিটরিং, দীর্ঘস্থায়ী সার্কিট ও কম পাওয়ার লসের জন্য মধ্যবিত্ত পরিবারের জন্য সেরা পছন্দ।' },
+      { name: 'Deye / Huawei', color: '#7c3aed', tag: 'প্রিমিয়াম ও ইন্ডাস্ট্রিয়াল', desc: '<strong>ক্যাটাগরি:</strong> প্রিমিয়াম ও ইন্ডাস্ট্রিয়াল নেট মিটারিং।<br><strong>বিশেষত্ব:</strong> IP65 ওয়াটারপ্রুফ বডি, জিরো ট্রান্সফার টাইম (কম্পিউটার রিস্টার্ট হয় না) এবং জাতীয় গ্রিডে বিদ্যুৎ বিক্রির জন্য সেরা।' }
+    ],
+    batteries: [
+      { name: 'Rahimafrooz', color: '#15803d', tag: 'বাংলাদেশ সেরা', desc: '<strong>ধরন:</strong> Tall Tubular (RTB সিরিজ)।<br><strong>ব্যবহার:</strong> সোলার ও দীর্ঘ ব্যাকআপ আইপিএস-এর জন্য সবচেয়ে নির্ভরযোগ্য দেশীয় ব্যাটারি (৪-৫ বছর আয়ু)।' },
+      { name: 'Hamko / Eastern', color: '#b45309', tag: 'সাশ্রয়ী ও টেকসই', desc: '<strong>ধরন:</strong> Solar Tubular ও e-Max সিরিজ।<br><strong>ব্যবহার:</strong> সাশ্রয়ী দামে ভালো ব্যাকআপ দেয়। ফ্ল্যাট প্লেট ব্যাটারি সাধারণ আইপিএস ও গাড়ির জন্য এবং টিউবুলার সোলারের জন্য উপযোগী।' },
+      { name: 'LiFePO4 লিথিয়াম', color: '#0369a1', tag: 'আধুনিক প্রযুক্তি', desc: '<strong>ধরন:</strong> লিথিয়াম আয়রন ফসফেট (BMS যুক্ত)।<br><strong>ব্যবহার:</strong> ওজনে হালকা, দ্রুত চার্জ হয়, কোনো পানি দেওয়ার ঝামেলা নেই এবং টানা ৮-১০ বছর সার্ভিস দেয়।' }
+    ]
+  };
+
+  function renderBrandCards() {
+    const makeCards = (arr) => arr.map(b => `
+      <div class="brand-card" onclick="showModal('${b.name}', \`${b.desc}\`)">
+        <span class="brand-badge" style="background:${b.color};">${b.tag}</span>
+        <div style="font-weight:700; font-size:15px; color:#1e293b;">${b.name}</div>
+        <div style="font-size:11px; color:#64748b; margin-top:4px;">বিস্তারিত দেখুন →</div>
+      </div>
+    `).join('');
+
+    document.getElementById('panelBrandCards').innerHTML = makeCards(brandData.panels);
+    document.getElementById('inverterBrandCards').innerHTML = makeCards(brandData.inverters);
+    document.getElementById('batteryBrandCards').innerHTML = makeCards(brandData.batteries);
+  }
+
+  function showModal(title, html) {
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalBody').innerHTML = html;
+    document.getElementById('detailModal').style.display = 'flex';
+  }
+
+  function closeModal(e) {
+    if (e.target.id === 'detailModal') document.getElementById('detailModal').style.display = 'none';
+  }
+
+  // --- STORAGE & HISTORY ---
+  function getHistory() {
+    return JSON.parse(localStorage.getItem('smart_life_records') || '[]');
+  }
+
+  function addRecord(category, title, desc, amount, income = 0) {
+    const list = getHistory();
+    const now = new Date();
+    const timeStr = now.toLocaleDateString('bn-BD') + ' • ' + now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+    list.unshift({ id: Date.now(), category, title, desc, amount, income, time: timeStr });
+    localStorage.setItem('smart_life_records', JSON.stringify(list));
+    if (category === 'solar') renderHistory('solar');
+    else renderFarmHistory();
+  }
+
+  function renderHistory(cat) {
+    const list = getHistory().filter(r => r.category === cat);
+    const el = document.getElementById('history-' + cat);
+    if (!list.length) {
+      el.innerHTML = '<p style="font-size:13px; color:#64748b;">এখনো কোনো হিসাব সেভ করা হয়নি।</p>';
+      return;
+    }
+    el.innerHTML = list.map(r => `
+      <div class="hist-item">
+        <div class="hist-time">🕒 ${r.time}</div>
+        <div style="font-weight:700; color:#0f766e;">${r.title}</div>
+        <div style="margin-top:3px; color:#334155;">${r.desc}</div>
+        ${r.amount > 0 ? `<div style="font-weight:bold; margin-top:4px;">মোট খরচ: ৳ ${r.amount.toLocaleString()}</div>` : ''}
+        <div class="hist-actions">
+          <button class="btn-sm btn-edit" onclick="editRecord(${r.id})">✏️ এডিট</button>
+          <button class="btn-sm btn-del" onclick="deleteRecord(${r.id}, '${cat}')">🗑️ মুছুন</button>
         </div>
       </div>
     `).join('');
   }
 
-  function changeQty(idx, delta) {
-    APPLIANCES[idx].qty = Math.max(0, APPLIANCES[idx].qty + delta);
-    renderAppliances();
+  function saveFarmRecord() {
+    const desc = document.getElementById('farmDesc').value.trim();
+    const exp = parseFloat(document.getElementById('farmExpense').value) || 0;
+    const inc = parseFloat(document.getElementById('farmIncome').value) || 0;
+    if (!desc) { alert('বিবরণ লিখুন!'); return; }
+    addRecord(currentFarmType, farmNames[currentFarmType], desc, exp, inc);
+    document.getElementById('farmDesc').value = '';
+    document.getElementById('farmExpense').value = '';
+    document.getElementById('farmIncome').value = '';
   }
 
-  function toggleCustomBrand(selectId, inputId) {
-    const val = document.getElementById(selectId).value;
-    document.getElementById(inputId).style.display = val === 'CUSTOM' ? 'block' : 'none';
-  }
+  function renderFarmHistory() {
+    const list = getHistory().filter(r => r.category === currentFarmType);
+    let totExp = 0, totInc = 0;
+    list.forEach(r => { totExp += r.amount; totInc += (r.income || 0); });
+    document.getElementById('farmSummaryBanner').innerText = `মোট খরচ: ৳${totExp} | মোট আয়: ৳${totInc} | নিট লাভ/স্থিতি: ৳${totInc - totExp}`;
 
-  function getSelectedBrand(selectId, inputId) {
-    const sel = document.getElementById(selectId).value;
-    if (sel === 'CUSTOM') {
-      return document.getElementById(inputId).value.trim() || 'কাস্টম ব্র্যান্ড';
+    const el = document.getElementById('history-farm');
+    if (!list.length) {
+      el.innerHTML = '<p style="font-size:13px; color:#64748b;">এই খামারে এখনো কোনো হিসাব যোগ করা হয়নি।</p>';
+      return;
     }
-    return sel;
-  }
-
-  function calculateSolar() {
-    let totalWatt = APPLIANCES.reduce((sum, a) => sum + (a.watt * a.qty), 0);
-    const cName = document.getElementById('customAppName').value.trim();
-    const cWatt = parseFloat(document.getElementById('customAppWatt').value) || 0;
-    if (cWatt > 0) totalWatt += cWatt;
-
-    if (totalWatt <= 0) { alert('অন্তত ১টি যন্ত্র নির্বাচন করুন!'); return; }
-
-    const hours = parseFloat(document.getElementById('backupHours').value) || 4;
-    const panelBrand = getSelectedBrand('calcPanelBrand', 'customPanelInput');
-    const invBrand = getSelectedBrand('calcInvBrand', 'customInvInput');
-    const batBrand = getSelectedBrand('calcBatBrand', 'customBatInput');
-
-    const recInverterW = Math.ceil((totalWatt * 1.35) / 500) * 500;
-    const sysVolt = recInverterW <= 1500 ? 12 : (recInverterW <= 3500 ? 24 : 48);
-    const recPanelW = Math.ceil((totalWatt * 1.4) / 550) * 550;
-    const totalWh = totalWatt * hours;
-    const recBatAh = Math.ceil((totalWh / (sysVolt * 0.8)) / 50) * 50;
-
-    const out = document.getElementById('calcOutput');
-    out.style.display = 'block';
-    out.innerHTML = `
-      <div style="font-size:15px; font-weight:700; margin-bottom:6px;">⚡ প্রস্তাবিত সোলার সেটআপ (${totalWatt}W লোড)</div>
-      <div style="font-size:13px; line-height:1.6;">
-        • <b>ইনভার্টার:</b> ${recInverterW}W (${sysVolt}V) — <i>${invBrand}</i><br>
-        • <b>সোলার প্যানেল:</b> ${recPanelW}W — <i>${panelBrand}</i><br>
-        • <b>ব্যাটারি (${hours} ঘণ্টা ব্যাকআপ):</b> ${sysVolt}V ${recBatAh}Ah — <i>${batBrand}</i>
+    el.innerHTML = list.map(r => `
+      <div class="hist-item">
+        <div class="hist-time">🕒 ${r.time}</div>
+        <div style="font-weight:700;">${r.desc}</div>
+        <div style="font-size:12px; margin-top:3px;">খরচ: ৳${r.amount} | আয়: ৳${r.income || 0}</div>
+        <div class="hist-actions">
+          <button class="btn-sm btn-edit" onclick="editRecord(${r.id})">✏️ এডিট</button>
+          <button class="btn-sm btn-del" onclick="deleteRecord(${r.id}, 'farm')">🗑️ মুছুন</button>
+        </div>
       </div>
-    `;
-
-    // Save automatically to Solar Project History
-    const records = getRecords('solar');
-    const nowStr = new Date().toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' });
-    records.unshift({
-      title: `সোলার ক্যালকুলেশন (${totalWatt}W লোড)`,
-      note: `${invBrand} (${recInverterW}W) + ${panelBrand} (${recPanelW}W) + ${batBrand} (${recBatAh}Ah)`,
-      type: 'note',
-      amount: `${hours} ঘণ্টা ব্যাকআপ`,
-      time: nowStr
-    });
-    localStorage.setItem('smart_records_solar', JSON.stringify(records));
-    renderHistory();
+    `).join('');
   }
 
-  function showBrandDetail(name, origin, eff, loss, desc) {
-    document.getElementById('modalTitle').innerText = name;
-    document.getElementById('modalBody').innerHTML = `
-      <b>🌍 উৎস / ধরন:</b> ${origin}<br>
-      <b>⚡ কার্যক্ষমতা:</b> ${eff}<br>
-      <b>📉 পাওয়ার লস ও স্থায়িত্ব:</b> ${loss}<br><br>
-      <b>💡 বিস্তারিত বিবরণ:</b> ${desc}
-    `;
-    document.getElementById('brandModal').classList.add('open');
+  function editRecord(id) {
+    const list = getHistory();
+    const idx = list.findIndex(r => r.id === id);
+    if (idx === -1) return;
+    const newDesc = prompt('নতুন বিবরণ লিখুন:', list[idx].desc);
+    if (newDesc !== null) list[idx].desc = newDesc;
+    const newAmt = prompt('খরচের পরিমাণ লিখুন (টাকা):', list[idx].amount);
+    if (newAmt !== null && !isNaN(parseFloat(newAmt))) list[idx].amount = parseFloat(newAmt);
+    localStorage.setItem('smart_life_records', JSON.stringify(list));
+    if (list[idx].category === 'solar') renderHistory('solar');
+    else renderFarmHistory();
   }
 
-  function closeBrandModal() {
-    document.getElementById('brandModal').classList.remove('open');
+  function deleteRecord(id, view) {
+    if (!confirm('এই হিসাবটি মুছে ফেলতে চান?')) return;
+    const list = getHistory().filter(r => r.id !== id);
+    localStorage.setItem('smart_life_records', JSON.stringify(list));
+    if (view === 'solar') renderHistory('solar');
+    else renderFarmHistory();
   }
 
-  function exportBackup() {
-    const backup = {};
-    Object.keys(PROJECT_NAMES).forEach(k => { backup[k] = getRecords(k); });
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  function downloadBackup() {
+    const data = localStorage.getItem('smart_life_records') || '[]';
+    const blob = new Blob([data], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'smart_life_backup.json';
     a.click();
   }
+
+  // Initialize
+  initAuth();
+  renderAppliances();
+  renderAccessories();
+  renderBrandCards();
 </script>
 </body>
 </html>
